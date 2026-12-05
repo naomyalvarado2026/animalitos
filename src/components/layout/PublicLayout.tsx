@@ -14,6 +14,7 @@ import { assetUrl } from '@/lib/assets';
 import { SiteSearchProvider } from './SiteSearch';
 import { ANALYTICS_CONSENT_EVENT, getAnalyticsConsent, setAnalyticsConsent, trackAnimalEvent } from '@/lib/analytics';
 import { OfflineStatusNotice } from '@/components/pwa/OfflineStatusNotice';
+import { getPublicPage } from '@/lib/publicPages';
 import { PwaAccountBar } from '@/components/pwa/PwaAccountBar';
 
 export function PublicLayout() {
@@ -46,33 +47,7 @@ export function PublicLayout() {
   }, [pathname]);
 
   const routePath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const seo = routePath === '/adopta'
-    ? { title: 'Adopta un perro | AdoptaME', description: 'Conoce perros rescatados y encuentra el compañero que encaja contigo.' }
-    : routePath === '/tienda'
-      ? { title: 'Tienda solidaria | AdoptaME', description: 'Compra productos con propósito y ayuda a financiar el rescate de perros.' }
-      : routePath === '/campanas'
-        ? { title: 'Campañas de temporada | AdoptaME', description: 'Conoce las propuestas de temporada y descubre formas de apoyar a la manada.' }
-        : routePath === '/hogar-temporal'
-          ? { title: 'Hogar temporal | AdoptaME', description: 'Conoce el proceso para ofrecer un hogar temporal y acompañar a un perro rescatado.' }
-          : routePath === '/apoyo-comunitario'
-            ? { title: 'Apoyo comunitario | AdoptaME', description: 'Solicita orientación, reporta un animal perdido o encontrado y consulta recursos verificados.' }
-      : routePath === '/donaciones'
-        ? { title: 'Dona y salva una vida | AdoptaME', description: 'Tu apoyo cubre alimento, salud y recuperación para perros rescatados.' }
-      : routePath.startsWith('/apadrina')
-        ? { title: 'Apadrina un perro rescatado | AdoptaME', description: 'Acompaña el cuidado de un integrante de la manada mientras llega su familia.' }
-          : routePath === '/voluntariado'
-          ? { title: 'Súmate como voluntario | AdoptaME', description: 'Comparte tu tiempo y ayuda a transformar la vida de un perro.' }
-          : routePath === '/como-funciona'
-            ? { title: 'Cómo funciona la adopción | AdoptaME', description: 'Conoce el proceso responsable para adoptar un perro rescatado.' }
-            : routePath === '/santuario'
-              ? { title: 'Santuario y padrinazgo | AdoptaME', description: 'Acompaña a los residentes permanentes que necesitan cuidados especiales.' }
-              : routePath === '/en-memoria'
-                ? { title: 'En memoria de | AdoptaME', description: 'Honramos a los perros que dejaron una huella en nuestra manada.' }
-                : routePath === '/recursos'
-                  ? { title: 'Recursos de tenencia responsable | AdoptaME', description: 'Guías para cuidar, adaptar y convivir mejor con un perro.' }
-                  : routePath === '/app'
-                    ? { title: 'Descargar App Android (APK) | AdoptaME', description: 'Descarga e instala la app oficial de AdoptaME para Android (.apk) desde GitHub o agrégala a tu pantalla de inicio.' }
-          : { title: 'AdoptaME | Cada perro merece una historia feliz', description: 'Rescatamos perros, les devolvemos la confianza y encontramos hogares responsables.' };
+  const seo = getPublicPage(routePath);
   useEffect(() => {
     const syncDocumentTitle = () => {
       const metaTitle = Array.from(document.head.querySelectorAll('meta[property="og:title"]'))
@@ -104,7 +79,17 @@ export function PublicLayout() {
         <PublicHeader />
         <PwaAccountBar />
         <OfflineStatusNotice />
-        <main className="flex-1 pb-20 lg:pb-0" id="main-content" tabIndex={-1}>
+        <main className={`flex-1 pb-24 lg:pb-0 ${routePath !== '/' ? 'public-has-page-heading' : ''}`} id="main-content" tabIndex={-1}>
+          {routePath !== '/' && <div className="public-page-heading mx-auto max-w-7xl px-5 pt-20 pb-4 sm:px-8">
+            <nav aria-label="Ruta de la página" className="mb-1 flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
+              <Link to="/" className="rounded hover:underline focus-visible:outline-2">Inicio</Link>
+              <span aria-hidden="true">/</span>
+              {routePath.startsWith('/adopta/') && <><Link to="/adopta" className="hover:underline">Galería - Fichas</Link><span aria-hidden="true">/</span></>}
+              {routePath.startsWith('/transparencia/') && <><Link to="/transparencia" className="hover:underline">Transparencia</Link><span aria-hidden="true">/</span></>}
+              <span aria-current="page">{seo.label}</span>
+            </nav>
+            <p className="font-heading text-xl font-bold tracking-tight sm:text-2xl">{seo.label}</p>
+          </div>}
           <RouteTransition />
         </main>
         <PublicFooter />

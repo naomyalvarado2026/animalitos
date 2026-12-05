@@ -7,8 +7,8 @@
     <string name="external_link_error">No se encontró una aplicación disponible para abrir este enlace.</string>
     <string name="reconnected_syncing">Conexión detectada · Sincronizando AdoptaME…</string>
     <string name="apk_update_title">Actualización disponible (v%1$s)</string>
-    <string name="apk_update_message">Hay una versión más reciente de la app de AdoptaME en GitHub. ¿Quieres descargarla e instalarla ahora?</string>
-    <string name="apk_update_now">Actualizar ahora</string>
+    <string name="apk_update_message">La nueva versión ya se descargó y verificó. Android te pedirá confirmar la instalación; tus datos se conservan.</string>
+    <string name="apk_update_now">Instalar actualización</string>
     <string name="apk_update_later">Más tarde</string>
     <string name="apk_downloading">Descargando actualización de AdoptaME…</string>
     <string name="apk_download_error">No pudimos descargar la actualización en este momento. Intenta de nuevo luego.</string>

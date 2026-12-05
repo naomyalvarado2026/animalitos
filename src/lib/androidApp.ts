@@ -17,6 +17,7 @@ export interface AndroidReleaseInfo {
   sizeLabel: string | null;
   publishedAt: string | null;
   isLiveRelease: boolean;
+  notes: string | null;
 }
 
 const DEFAULT_ANDROID_RELEASE_INFO: AndroidReleaseInfo = {
@@ -27,6 +28,7 @@ const DEFAULT_ANDROID_RELEASE_INFO: AndroidReleaseInfo = {
   sizeLabel: null,
   publishedAt: null,
   isLiveRelease: false,
+  notes: null,
 };
 
 export function getAndroidAppFallbackInfo(): AndroidReleaseInfo {
@@ -58,6 +60,9 @@ export function parseGithubApkRelease(payload: unknown): AndroidReleaseInfo {
 
   const record = payload as Record<string, unknown>;
   const tagName = typeof record.tag_name === 'string' ? record.tag_name.trim() : '';
+  if (record.draft === true || record.prerelease === true || !/^android-v\d+\.\d+\.\d+$/i.test(tagName)) {
+    return getAndroidAppFallbackInfo();
+  }
   const releaseUrl =
     typeof record.html_url === 'string' && record.html_url.startsWith(ALLOWED_RELEASE_PREFIX)
       ? record.html_url
@@ -70,7 +75,8 @@ export function parseGithubApkRelease(payload: unknown): AndroidReleaseInfo {
     const item = asset as Record<string, unknown>;
     const name = typeof item.name === 'string' ? item.name : '';
     const url = typeof item.browser_download_url === 'string' ? item.browser_download_url : '';
-    return name.toLowerCase().endsWith('.apk') && url.startsWith(ALLOWED_RELEASE_PREFIX);
+    const expectedUrl = `${ALLOWED_RELEASE_PREFIX}download/${encodeURIComponent(tagName)}/${ANDROID_APK_FILENAME}`;
+    return name === ANDROID_APK_FILENAME && url === expectedUrl;
   });
 
   const preferredAsset =
@@ -88,5 +94,6 @@ export function parseGithubApkRelease(payload: unknown): AndroidReleaseInfo {
     sizeLabel: formatFileSizeMb(typeof preferredAsset.size === 'number' ? preferredAsset.size : null),
     publishedAt,
     isLiveRelease: true,
+    notes: typeof record.body === 'string' ? record.body.trim().slice(0, 12_000) || null : null,
   };
 }

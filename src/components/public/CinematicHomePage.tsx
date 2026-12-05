@@ -690,7 +690,7 @@ export function CinematicHomePage() {
               <div className="cin-band-inner">
                 <span className="cin-chip mb-4">
                   <PawPrint className="h-3.5 w-3.5 text-[#ff8069]" aria-hidden="true" />
-                  Rescate y adopción real
+                  Inicio · Rescate y adopción real
                 </span>
                 <h1 className="cin-headline cin-headline--opening">
                   <SplitWords text="Cada huella busca un hogar." accentWord="hogar" variant="rise" spread={0.28} />

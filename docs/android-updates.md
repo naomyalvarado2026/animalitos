@@ -1,0 +1,58 @@
+# Actualizaciones de APK de AdoptaME
+
+Fecha de implementación: 4 de diciembre de 2026. Canal: distribución directa mediante GitHub Releases, Android 7.0 o posterior.
+
+## Comportamiento
+
+La versión 1.2.0 (versionCode 1002000) comprueba la release estable oficial al abrir, reanudar y recuperar la conexión, con un intervalo mínimo de cinco minutos. Descarga automáticamente el APK más reciente y muestra «Instalar actualización» cuando termina la verificación. Android conserva el control sobre el permiso de instalar desde esta fuente y sobre la confirmación de instalación. No hay instalación silenciosa ni comprobaciones con la aplicación cerrada.
+
+La descarga completa persiste en la caché privada y se puede recuperar después de cerrar el proceso. Una descarga interrumpida se descarta y vuelve a intentarse. Sin internet, con límites de GitHub o con archivos no válidos se mantiene la navegación disponible. No se descargan previews, borradores ni APK de otros repositorios.
+
+Antes de ofrecer la instalación se comprueban SHA-256, tamaño máximo de 100 MiB, identificador de paquete, versión declarada, versionCode superior y certificado firmante idéntico al instalado. Se vuelven a comprobar antes de abrir el instalador. Los redirects solo pueden usar HTTPS y los hosts oficiales de GitHub/CDN admitidos en `ApkUpdater.kt`.
+
+## Contrato de publicación
+
+Publicar una release estable `android-vX.Y.Z` en `naomyalvarado2026/animalitos` con estos tres assets:
+
+- `AdoptaME-android.apk`: APK firmado con la clave original.
+- `AdoptaME-android.apk.sha256`: checksum descargable.
+- `AdoptaME-android.json`: manifiesto usado por el actualizador.
+
+Ejemplo de manifiesto (el hash debe calcularse sobre el APK final):
+
+```json
+{
+  "schemaVersion": 1,
+  "packageId": "org.adoptame.animalitos",
+  "versionName": "1.2.0",
+  "versionCode": 1002000,
+  "apkFilename": "AdoptaME-android.apk",
+  "sha256": "<SHA-256 hexadecimal de 64 caracteres>"
+}
+```
+
+El workflow `.github/workflows/android-apk.yml` sincroniza el bundle web, compila, verifica la firma y genera los tres assets. Usa Node 24 y JDK 21. Para ejecución manual: `release_tag=android-v1.2.0`, `version_name=1.2.0`. Todos los disparadores calculan el mismo versionCode: `major*1000000 + minor*1000 + patch` (1.2.0 = 1002000; 1.2.1 = 1002001). Los componentes minor y patch deben estar entre 0 y 999. No reutilizar una versión publicada para entregar otro binario.
+
+La versión 1.1.0 ya tenía un actualizador que ofrece descargar una versión semántica superior. Por ello puede ofrecer instalar 1.2.0; la descarga automática con estas verificaciones se aplica desde 1.2.0 en adelante. No se puede cambiar el comportamiento nativo de un APK que ya está instalado mediante una modificación de la web.
+
+## Verificación realizada
+
+`assembleRelease` y su lint vital finalizaron correctamente con el JDK local 21 y la configuración de firma existente. `apksigner verify --print-certs` confirmó que el APK generado y el APK anterior local tienen el mismo certificado SHA-256: `fe3aa7d41f2f20ad39477799dbb21915bd901034bffaede512202d933b8badfb`. No se cambiaron credenciales ni la clave de firma. La release pública consultada antes de publicar cambios era `android-v1.1.0`, publicada el 24 de noviembre de 2026 a las 04:57:34 UTC.
+
+La compilación final debe ejecutarse después de sincronizar todos los cambios web:
+
+```powershell
+npm run android:sync-bundle
+$env:JAVA_HOME = 'C:\Users\Nicola\AppData\Local\Programs\Adoptium\jdk-21'
+Push-Location android
+.\gradlew.bat assembleRelease --no-daemon
+Pop-Location
+```
+
+No se ha comprobado una instalación real en dispositivo ni una actualización completa contra una release futura. Antes de distribuir ampliamente, verificar en Android 7 y Android 8+: actualización con misma firma, permiso inicialmente denegado, volver desde ajustes, cancelar instalador, reinicio del proceso con descarga lista, pérdida de red, APK/hash/firma incorrectos y versión ya instalada. Comprobar también que los datos y sesión se conservan.
+
+## Fuentes oficiales
+
+- [Android: firma de aplicaciones y continuidad de actualizaciones](https://developer.android.com/studio/publish/app-signing).
+- [PackageManager: canRequestPackageInstalls y certificados](https://developer.android.com/reference/android/content/pm/PackageManager).
+- [Release oficial](https://github.com/naomyalvarado2026/animalitos/releases).

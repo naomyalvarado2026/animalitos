@@ -19,12 +19,12 @@ test('cada perro real tiene voz, cronología, encuadre y foco de apadrinamiento'
 
 test('las nuevas experiencias están conectadas con rutas públicas y administración', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
-  const header = readFileSync('src/components/layout/PublicHeader.tsx', 'utf8');
+  const navigation = readFileSync('src/components/layout/publicNavigation.ts', 'utf8');
   const admin = readFileSync('src/components/layout/AdminLayout.tsx', 'utf8');
   assert.match(app, /path="\/adopta\/:slug" element=\{<DogProfilePage/);
   assert.match(app, /path="\/apadrina\/:slug" element=\{<SponsorshipPage/);
   assert.match(app, /path="\/admin\/historias-perros" element=\{<DogStoryStudio/);
-  assert.match(header, /Apadrinar un perrito/);
+  assert.match(navigation, /label: 'Apadrinar', href: '\/apadrina'/);
   assert.match(admin, /Historias de la manada/);
 });
 

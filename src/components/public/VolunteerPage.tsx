@@ -192,13 +192,13 @@ export function VolunteerPage() {
     <div className="overflow-hidden bg-[#fffdf9] pt-16 text-[#171717]">
       {/* ── SEO & Structured Data ── */}
       <Helmet>
-        <title>Voluntariado | AdoptaME — Tu tiempo, su segunda oportunidad</title>
+        <title>Voluntariado | AdoptaME</title>
         <meta
           name="description"
           content="Súmate como voluntario en AdoptaME. Paseos, cuidados veterinarios, fotografía, eventos y hogares temporales para 12 perros rescatados. Descubre tu rol ideal."
         />
         <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content="Voluntariado | AdoptaME — Tu tiempo, su segunda oportunidad" />
+        <meta property="og:title" content="Voluntariado | AdoptaME" />
         <meta
           property="og:description"
           content="Cada habilidad puede salvar una historia. Conoce las 6 formas de participar en el refugio canino AdoptaME."

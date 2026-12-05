@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Message
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.JsResult
@@ -36,19 +35,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import org.json.JSONObject
 import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.FileOutputStream
 import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -67,8 +60,7 @@ class MainActivity : AppCompatActivity() {
   @Volatile
   private var useBundledOfflineAssets = false
   private var offlineFallbackUsedForCurrentLoad = false
-  private var hasCheckedApkUpdateThisSession = false
-  private var pendingApkDownloadUrl: String? = null
+  private lateinit var apkUpdater: ApkUpdater
 
   private var initialLoadDone = false
   private var hasMainFrameError = false
@@ -89,11 +81,7 @@ class MainActivity : AppCompatActivity() {
   private val installPermissionLauncher = registerForActivityResult(
     ActivityResultContracts.StartActivityForResult()
   ) {
-    val queuedUrl = pendingApkDownloadUrl
-    if (queuedUrl != null && canInstallUnknownApps()) {
-      pendingApkDownloadUrl = null
-      downloadAndInstallApk(queuedUrl)
-    }
+    apkUpdater.onInstallPermissionResult()
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,6 +107,7 @@ class MainActivity : AppCompatActivity() {
     configureSwipeRefresh()
     configureWebView()
     configureBackNavigation()
+    apkUpdater = ApkUpdater(this) { installPermissionLauncher.launch(it) }
 
     retryButton.setOnClickListener {
       hasMainFrameError = false
@@ -138,7 +127,7 @@ class MainActivity : AppCompatActivity() {
       useBundledOfflineAssets = !onlineNow && !hasLoadedLiveOriginBefore()
       webView.loadUrl(initialUrl)
       if (onlineNow) {
-        maybeCheckGithubApkUpdate()
+        apkUpdater.checkForUpdate()
       }
     }
   }
@@ -149,6 +138,11 @@ class MainActivity : AppCompatActivity() {
     if (isNetworkAvailable()) {
       handleConnectivityRestored(triggerReloadIfBundled = useBundledOfflineAssets)
     }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    apkUpdater.checkForUpdate()
   }
 
   override fun onStop() {
@@ -179,6 +173,7 @@ class MainActivity : AppCompatActivity() {
   override fun onDestroy() {
     unregisterNetworkObserver()
     backgroundExecutor.shutdownNow()
+    apkUpdater.close()
     filePathCallback?.onReceiveValue(null)
     filePathCallback = null
     webView.stopLoading()
@@ -560,7 +555,7 @@ class MainActivity : AppCompatActivity() {
         null
       )
     }
-    maybeCheckGithubApkUpdate()
+    apkUpdater.checkForUpdate()
   }
 
   private fun hasBundledIndex(): Boolean = assetStreamOrNull("$BUNDLED_ROOT/index.html")?.use { true } == true
@@ -618,166 +613,6 @@ class MainActivity : AppCompatActivity() {
     }
   }
 
-  private fun maybeCheckGithubApkUpdate() {
-    if (hasCheckedApkUpdateThisSession || !isNetworkAvailable()) return
-    hasCheckedApkUpdateThisSession = true
-
-    backgroundExecutor.execute {
-      runCatching {
-        val conn = (URL(LATEST_RELEASE_API_URL).openConnection() as HttpURLConnection).apply {
-          requestMethod = "GET"
-          connectTimeout = 8000
-          readTimeout = 8000
-          setRequestProperty("Accept", "application/vnd.github+json")
-          setRequestProperty("User-Agent", "AdoptaMEAndroid/${BuildConfig.VERSION_NAME}")
-        }
-        try {
-          if (conn.responseCode !in 200..299) return@runCatching
-          val body = conn.inputStream.bufferedReader().use { it.readText() }
-          val json = JSONObject(body)
-          val tagName = json.optString("tag_name").trim()
-          val cleanRemoteVersion = tagName
-            .removePrefix("android-v")
-            .removePrefix("ANDROID-V")
-            .removePrefix("v")
-            .removePrefix("V")
-          if (cleanRemoteVersion.isBlank() || compareSemver(cleanRemoteVersion, BuildConfig.VERSION_NAME) <= 0) {
-            return@runCatching
-          }
-
-          val assets = json.optJSONArray("assets") ?: return@runCatching
-          var fallbackApkUrl: String? = null
-          var preferredApkUrl: String? = null
-          for (i in 0 until assets.length()) {
-            val asset = assets.optJSONObject(i) ?: continue
-            val name = asset.optString("name")
-            val downloadUrl = asset.optString("browser_download_url")
-            if (!downloadUrl.startsWith(ALLOWED_RELEASE_PREFIX)) continue
-            if (name == APK_FILENAME) {
-              preferredApkUrl = downloadUrl
-              break
-            }
-            if (name.endsWith(".apk", ignoreCase = true) && fallbackApkUrl == null) {
-              fallbackApkUrl = downloadUrl
-            }
-          }
-          val resolvedUrl = preferredApkUrl ?: fallbackApkUrl ?: return@runCatching
-
-          runOnUiThread {
-            if (!isFinishing && !isDestroyed) {
-              showApkUpdateDialog(cleanRemoteVersion, resolvedUrl)
-            }
-          }
-        } finally {
-          conn.disconnect()
-        }
-      }
-    }
-  }
-
-  private fun compareSemver(remote: String, current: String): Int {
-    val rParts = remote.split("-")[0].split(".").map { it.toIntOrNull() ?: 0 }
-    val cParts = current.split("-")[0].split(".").map { it.toIntOrNull() ?: 0 }
-    for (i in 0..2) {
-      val r = rParts.getOrElse(i) { 0 }
-      val c = cParts.getOrElse(i) { 0 }
-      if (r != c) return r.compareTo(c)
-    }
-    return 0
-  }
-
-  private fun showApkUpdateDialog(remoteVersion: String, downloadUrl: String) {
-    AlertDialog.Builder(this)
-      .setTitle(getString(R.string.apk_update_title, remoteVersion))
-      .setMessage(R.string.apk_update_message)
-      .setPositiveButton(R.string.apk_update_now) { _, _ ->
-        downloadAndInstallApk(downloadUrl)
-      }
-      .setNegativeButton(R.string.apk_update_later, null)
-      .show()
-  }
-
-  private fun canInstallUnknownApps(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
-
-  private fun downloadAndInstallApk(downloadUrl: String) {
-    if (!downloadUrl.startsWith(ALLOWED_RELEASE_PREFIX)) return
-
-    if (!canInstallUnknownApps() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      pendingApkDownloadUrl = downloadUrl
-      Toast.makeText(this, R.string.apk_install_permission_hint, Toast.LENGTH_LONG).show()
-      val settingsIntent = Intent(
-        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-        Uri.parse("package:$packageName")
-      )
-      runCatching { installPermissionLauncher.launch(settingsIntent) }
-      return
-    }
-
-    Toast.makeText(this, R.string.apk_downloading, Toast.LENGTH_SHORT).show()
-    backgroundExecutor.execute {
-      val downloadedFile = runCatching {
-        val updatesDir = File(cacheDir, "updates").apply { mkdirs() }
-        val targetFile = File(updatesDir, APK_FILENAME)
-        openHttpsFollowingRedirects(downloadUrl).use { input ->
-          FileOutputStream(targetFile).use { output ->
-            input.copyTo(output)
-          }
-        }
-        targetFile
-      }.getOrNull()
-
-      runOnUiThread {
-        if (isFinishing || isDestroyed) return@runOnUiThread
-        if (downloadedFile == null || !downloadedFile.exists()) {
-          Toast.makeText(this, R.string.apk_download_error, Toast.LENGTH_LONG).show()
-          return@runOnUiThread
-        }
-        val contentUri = FileProvider.getUriForFile(
-          this,
-          "${BuildConfig.APPLICATION_ID}.fileprovider",
-          downloadedFile
-        )
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-          setDataAndType(contentUri, "application/vnd.android.package-archive")
-          addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val started = runCatching { startActivity(installIntent) }.isSuccess
-        if (!started) {
-          Toast.makeText(this, R.string.apk_download_error, Toast.LENGTH_LONG).show()
-        }
-      }
-    }
-  }
-
-  private fun openHttpsFollowingRedirects(initialUrl: String): InputStream {
-    var currentUrl = initialUrl
-    repeat(6) {
-      if (!currentUrl.startsWith("https://")) {
-        throw SecurityException("Blocked non-HTTPS redirect")
-      }
-      val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
-        instanceFollowRedirects = false
-        connectTimeout = 15000
-        readTimeout = 30000
-        setRequestProperty("User-Agent", "AdoptaMEAndroid/${BuildConfig.VERSION_NAME}")
-      }
-      val code = conn.responseCode
-      if (code in setOf(301, 302, 303, 307, 308)) {
-        val location = conn.getHeaderField("Location")
-        conn.disconnect()
-        if (location.isNullOrBlank()) throw IllegalStateException("Missing redirect location")
-        currentUrl = URL(URL(currentUrl), location).toString()
-      } else if (code in 200..299) {
-        return conn.inputStream
-      } else {
-        conn.disconnect()
-        throw IllegalStateException("HTTP $code downloading APK")
-      }
-    }
-    throw IllegalStateException("Too many redirects downloading APK")
-  }
-
   companion object {
     private const val ALLOWED_HOST = "naomyalvarado2026.github.io"
     private const val BASE_PATH = "/animalitos"
@@ -786,9 +621,6 @@ class MainActivity : AppCompatActivity() {
     private const val PREFS_NAME = "adoptame_app_prefs"
     private const val KEY_HAS_LOADED_LIVE = "has_loaded_live"
     private const val MAX_SPLASH_MS = 1800L
-    private const val APK_FILENAME = "AdoptaME-android.apk"
-    private const val ALLOWED_RELEASE_PREFIX = "https://github.com/naomyalvarado2026/animalitos/releases/"
-    private const val LATEST_RELEASE_API_URL = "https://api.github.com/repos/naomyalvarado2026/animalitos/releases/latest"
     private val ALLOWED_EXTERNAL_SCHEMES = setOf("http", "https", "mailto", "tel", "sms", "geo", "whatsapp")
   }
 }

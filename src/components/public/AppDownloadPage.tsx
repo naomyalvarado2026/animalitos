@@ -73,15 +73,15 @@ const INSTALL_STEPS = [
 
 const APP_BENEFITS = [
   {
-    title: '100% funcional sin internet',
+    title: 'Catálogo disponible sin internet',
     description:
-      'Incluye los perfiles, tienda y guías desde el primer arranque aunque no tengas conexión en ese momento.',
+      'Incluye contenido y guías en el paquete instalado. Las solicitudes, compras y herramientas del equipo necesitan conexión.',
     icon: Smartphone,
   },
   {
     title: 'Se actualiza automáticamente',
     description:
-      'Cada cambio publicado en la web y nuevas versiones del APK se sincronizan al instante cuando te conectas.',
+      'Al abrir la app con conexión, comprueba las novedades y descarga el APK nuevo. Android te pedirá confirmar su instalación.',
     icon: RefreshCw,
   },
   {
@@ -112,7 +112,7 @@ const APP_FAQS = [
   {
     question: '¿Tengo que volver a descargar el APK cuando actualizan la página web?',
     answer:
-      'No. La app descarga y aplica automáticamente cualquier mejora publicada en la web al conectarse a internet, y si lanzamos una nueva versión del APK te avisará para actualizarla en un toque.',
+      'Las mejoras de la web se sincronizan con conexión. La app comprueba y descarga nuevas versiones del APK automáticamente; para instalarlas debes aceptar el aviso de Android y, la primera vez, permitir instalaciones desde AdoptaME.',
   },
   {
     question: '¿Puedo usarla sin iniciar sesión o sin internet?',
@@ -129,35 +129,50 @@ function formatPublishedDate(iso: string | null): string | null {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'America/Guayaquil',
   }).format(parsed);
 }
 
 export function AppDownloadPage() {
   const [release, setRelease] = useState<AndroidReleaseInfo>(() => getAndroidAppFallbackInfo());
+  const [releaseStatus, setReleaseStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading');
+  const [releaseCheck, setReleaseCheck] = useState(0);
   const [runningInApp] = useState(() => isNativeAndroidApp());
   const [pwaPrompt, setPwaPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [pwaInstalled, setPwaInstalled] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
+    setReleaseStatus('loading');
+    const timeout = window.setTimeout(() => controller.abort(), 12_000);
+    let active = true;
     fetch(ANDROID_LATEST_RELEASE_API_URL, {
       signal: controller.signal,
+      cache: 'no-store',
       headers: { Accept: 'application/vnd.github+json' },
     })
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => {
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error('Release unavailable');
+        return response.json();
+      })
       .then((data) => {
-        if (!data) return;
+        if (!active) return;
         const parsed = parseGithubApkRelease(data);
-        if (parsed.isLiveRelease) {
-          setRelease(parsed);
-        }
+        setRelease(parsed);
+        setReleaseStatus(parsed.isLiveRelease ? 'ready' : 'empty');
       })
       .catch(() => {
-        // Conserva el enlace estable de última versión en GitHub Releases sin mostrar errores al usuario.
-      });
+        if (active) setReleaseStatus('error');
+      })
+      .finally(() => window.clearTimeout(timeout));
 
-    return () => controller.abort();
-  }, []);
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [releaseCheck]);
 
   useEffect(() => {
     const standalone =
@@ -278,7 +293,7 @@ export function AppDownloadPage() {
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Button variant="warm" size="xl" asChild>
+                {release.isLiveRelease ? <Button variant="warm" size="xl" asChild>
                   <a
                     href={release.downloadUrl}
                     download={ANDROID_APK_FILENAME}
@@ -287,7 +302,10 @@ export function AppDownloadPage() {
                     <Download className="h-5 w-5" aria-hidden="true" />
                     Descargar APK para Android
                   </a>
-                </Button>
+                </Button> : <Button variant="warm" size="xl" disabled>
+                  <Download className="h-5 w-5" aria-hidden="true" />
+                  {releaseStatus === 'loading' ? 'Comprobando APK…' : 'APK sin confirmar'}
+                </Button>}
 
                 <Button
                   type="button"
@@ -310,7 +328,7 @@ export function AppDownloadPage() {
               <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-[var(--color-muted-foreground)]">
                 <div className="flex items-center gap-1.5">
                   <dt className="sr-only">Versión</dt>
-                  <dd>Versión {release.version}</dd>
+                  <dd>{release.isLiveRelease ? `Versión ${release.version}` : 'Versión por confirmar'}</dd>
                 </div>
                 {release.sizeLabel && (
                   <div className="flex items-center gap-1.5">
@@ -333,6 +351,17 @@ export function AppDownloadPage() {
                   </div>
                 )}
               </dl>
+              <div role="status" aria-live="polite" className="mt-4 text-sm text-[var(--color-muted-foreground)]">
+                {releaseStatus === 'loading' && 'Consultando el último lanzamiento oficial…'}
+                {releaseStatus === 'ready' && 'Lanzamiento estable verificado en GitHub Releases.'}
+                {releaseStatus === 'empty' && 'No hay un lanzamiento estable con el APK oficial disponible. Consulta los lanzamientos en GitHub.'}
+                {releaseStatus === 'error' && 'No pudimos comprobar el lanzamiento. Revisa tu conexión o consulta GitHub Releases.'}
+                {(releaseStatus === 'empty' || releaseStatus === 'error') && (
+                  <Button className="ml-2" type="button" variant="outline" size="sm" onClick={() => setReleaseCheck((value) => value + 1)}>
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />Reintentar
+                  </Button>
+                )}
+              </div>
             </motion.div>
 
             {/* Tarjeta QR + Vista previa */}
@@ -358,7 +387,7 @@ export function AppDownloadPage() {
                     </div>
                   </div>
                   <span className="rounded-full bg-[#ff8069] px-3 py-1 text-xs font-extrabold text-[#17022b]">
-                    v{release.version}
+                    {release.isLiveRelease ? `v${release.version}` : 'Android'}
                   </span>
                 </div>
 
@@ -382,6 +411,21 @@ export function AppDownloadPage() {
           </div>
         </div>
       </section>
+
+      {release.isLiveRelease && (
+        <section aria-labelledby="android-release-title" className="border-t border-[var(--color-border)] bg-[var(--color-card)] py-10">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">Último lanzamiento Android</p>
+            <h2 id="android-release-title" className="mt-2 font-heading text-2xl font-bold text-[var(--color-foreground)]">AdoptaME {release.version}</h2>
+            {publishedDate && <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">Publicado el {publishedDate}{release.sizeLabel && ` · ${release.sizeLabel}`}</p>}
+            <details className="mt-4 rounded-2xl border border-[var(--color-border)] p-5">
+              <summary className="cursor-pointer font-semibold text-[var(--color-foreground)]">Novedades de esta versión</summary>
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--color-muted-foreground)]">{release.notes ?? 'Este lanzamiento no incluye notas. Consulta el paquete y sus detalles en GitHub.'}</p>
+            </details>
+            <a className="mt-4 inline-flex items-center gap-2 font-semibold text-[var(--color-primary)] hover:underline" href={release.releaseUrl} target="_blank" rel="noopener noreferrer">Ver lanzamiento oficial <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+          </div>
+        </section>
+      )}
 
       {/* Cómo instalar en 4 pasos */}
       <section className="border-y border-[var(--color-border)] bg-[var(--color-card)] py-14 sm:py-16">
@@ -430,14 +474,14 @@ export function AppDownloadPage() {
                 instalada la app, puedes desactivar «Permitir desde esta fuente» si lo prefieres.
               </p>
             </div>
-            <a
+            {release.isLiveRelease && <a
               href={release.downloadUrl}
               download={ANDROID_APK_FILENAME}
               className="mt-4 inline-flex shrink-0 items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:underline sm:mt-0"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               Descargar {ANDROID_APK_FILENAME}
-            </a>
+            </a>}
           </div>
         </div>
       </section>
@@ -543,7 +587,7 @@ export function AppDownloadPage() {
                 <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-[var(--color-muted-foreground)]">Versión actual</dt>
                   <dd className="font-semibold text-[var(--color-foreground)]">
-                    v{release.version} ({release.tagName})
+                    {release.isLiveRelease ? `v${release.version} (${release.tagName})` : 'No verificada'}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
@@ -555,13 +599,13 @@ export function AppDownloadPage() {
                 <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-[var(--color-muted-foreground)]">Permisos requeridos</dt>
                   <dd className="font-semibold text-[var(--color-foreground)]">
-                    Solo conexión a internet
+                    Internet e instalación de actualizaciones
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-[var(--color-muted-foreground)]">Tamaño</dt>
                   <dd className="font-semibold text-[var(--color-foreground)]">
-                    {release.sizeLabel ?? 'Ligera (~3 MB)'}
+                    {release.sizeLabel ?? 'No disponible'}
                   </dd>
                 </div>
               </dl>

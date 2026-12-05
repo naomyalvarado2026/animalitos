@@ -8,7 +8,8 @@ import { toast } from 'sonner';
 
 const QUICK_LINKS = [
   { label: 'Inicio', href: '/' },
-  { label: 'Adoptar', href: '/adopta' },
+  { label: 'Galería - Fichas', href: '/adopta' },
+  { label: 'Voluntariado', href: '/voluntariado' },
   { label: 'Cómo funciona', href: '/como-funciona' },
   { label: 'Campañas de temporada', href: '/campanas' },
   { label: 'Tienda solidaria', href: '/tienda' },

@@ -532,3 +532,6 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 .dark .admin-shell { --color-background:#170f22; --color-foreground:#f8f3ff; --color-card:#24192f; --color-card-foreground:#f8f3ff; --color-primary:#e0beff; --color-primary-foreground:#17022b; --color-muted:#342341; --color-muted-foreground:#c7b8d1; --color-accent:#342341; --color-border:#493456; --color-input:#65477c; --color-ring:#e0beff; }
 .admin-shell :focus-visible { outline:2px solid var(--color-ring); outline-offset:3px; }
 .admin-shell table { max-width: 100%; }
+
+/* The shared page title also provides clearance below the fixed header. */
+.public-has-page-heading .route-page-transition > .pt-16 { padding-top: 0; }

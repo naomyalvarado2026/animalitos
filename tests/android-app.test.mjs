@@ -143,20 +143,23 @@ test('la ruta /app, la auto-actualización y el acceso Admin están integrados',
   const adminLayout = readFileSync('src/components/layout/AdminLayout.tsx', 'utf8');
   const layout = readFileSync('src/components/layout/PublicLayout.tsx', 'utf8');
   const staticRoutes = readFileSync('scripts/generate-static-routes.mjs', 'utf8');
+  const navigation = readFileSync('src/components/layout/publicNavigation.ts', 'utf8');
+  const pages = readFileSync('src/lib/publicPages.ts', 'utf8');
 
   assert.match(appTsx, /path="\/app" element=\{<AppDownloadPage/);
   assert.match(appTsx, /<AppAutoUpdater \/>/);
   assert.match(appTsx, /<AppStartupAuthGate \/>/);
-  assert.match(header, /href:\s*'\/app'/);
-  assert.match(header, /to="\/admin"/);
-  assert.match(header, /to="\/admin\/login"/);
+  assert.match(navigation, /href:\s*'\/app'/);
+  assert.match(header, /PUBLIC_NAVIGATION/);
+  assert.match(header, /isAuthenticatedStaff \? '\/admin' : '\/admin\/login'/);
   assert.match(footer, /href:\s*'\/app'/);
-  assert.match(mobileNav, /href:\s*'\/app'/);
-  assert.match(mobileNav, /Panel Administrativo/);
+  assert.match(mobileNav, /PUBLIC_NAVIGATION/);
+  assert.match(mobileNav, /[Pp]anel administrativo/);
   assert.match(adminLayout, /useMobile\(1024\)/);
   assert.match(adminLayout, /Accesos rápidos administrativos/);
-  assert.match(layout, /routePath === '\/app'/);
-  assert.match(staticRoutes, /path:\s*'\/app'/);
+  assert.match(layout, /getPublicPage/);
+  assert.match(staticRoutes, /PUBLIC_PAGES/);
+  assert.match(pages, /path:\s*'\/app'/);
 
   assert.ok(PUBLIC_DESTINATIONS.some((item) => item.href === '/app'));
   const results = searchPublicContent('apk');
@@ -173,7 +176,7 @@ test('las nuevas pantallas públicas respetan la paleta oficial del Manual de Ma
   assert.match(gate, /Continuar sin iniciar sesión/);
 });
 
-test('el proyecto Android nativo conserva identificador, seguridad, FileProvider y versión 1.1.0', () => {
+test('el proyecto Android nativo conserva identificador, seguridad, FileProvider y versión 1.2.0', () => {
   const gradle = readFileSync('android/app/build.gradle.kts', 'utf8');
   const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
 
@@ -181,8 +184,8 @@ test('el proyecto Android nativo conserva identificador, seguridad, FileProvider
   assert.match(gradle, /compileSdk\s*=\s*35/);
   assert.match(gradle, /minSdk\s*=\s*24/);
   assert.match(gradle, /targetSdk\s*=\s*35/);
-  assert.match(gradle, /versionCode\s*=.*\?:\s*2/);
-  assert.match(gradle, /versionName\s*=.*\?:\s*"1\.1\.0"/);
+  assert.match(gradle, /versionCode\s*=.*\?:\s*1002000/);
+  assert.match(gradle, /versionName\s*=.*\?:\s*"1\.2\.0"/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
   assert.match(manifest, /android:allowBackup="false"/);
   assert.match(manifest, /android:configChanges="[^"]*orientation[^"]*screenSize/);
