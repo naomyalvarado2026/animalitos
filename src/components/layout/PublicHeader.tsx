@@ -63,7 +63,7 @@ export function PublicHeader() {
           <SiteSearchTrigger /><InstallAppButton />
           {online ? <Button size="sm" variant={isAuthenticatedStaff ? 'default' : 'outline'} asChild className="px-2 sm:px-3"><Link to={isAuthenticatedStaff ? '/admin' : '/admin/login'} aria-label={isAuthenticatedStaff ? 'Abrir Panel Admin' : 'Iniciar sesión en Admin'}>{isAuthenticatedStaff ? <ShieldCheck className="h-4 w-4 sm:mr-1.5" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />}<span className="hidden sm:inline">{isAuthenticatedStaff ? 'Panel Admin' : 'Admin'}</span></Link></Button> : <Button type="button" size="sm" variant="outline" aria-label="Panel Admin (requiere conexión a internet)" onClick={() => toast('El panel Admin necesita conexión a internet', { description: 'Se activará automáticamente cuando el teléfono vuelva a conectarse.' })} className="px-2 sm:px-3 opacity-60"><WifiOff className="h-4 w-4 sm:mr-1.5" aria-hidden="true" /><span className="hidden sm:inline">Admin</span></Button>}
           <ThemeToggle />
-          {!isMobile && <Button variant="warm" size="sm" asChild className="public-donate-button"><Link to="/donaciones"><Heart className="h-4 w-4" aria-hidden="true" /><span>Donar</span></Link></Button>}
+          {!isMobile && <Button variant="warm" size="sm" asChild className="public-donate-button"><Link to="/donaciones" aria-label="Donar"><Heart className="h-4 w-4" aria-hidden="true" /><span>Donar</span></Link></Button>}
           {isMobile && <span className="sr-only">La navegación principal está en la barra inferior</span>}
         </div>
       </div>

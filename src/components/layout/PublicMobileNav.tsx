@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChartNoAxesCombined, House, LockKeyhole, Menu, PawPrint, ShieldCheck, HeartHandshake, WifiOff } from 'lucide-react';
+import { ChartNoAxesCombined, House, LockKeyhole, Menu, PawPrint, ShieldCheck, HeartHandshake, ShoppingBag, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOnlineStatus } from '@/components/pwa/useOnlineStatus';
@@ -13,6 +13,7 @@ const PRIMARY_ITEMS = [
   { label: 'Inicio', fullLabel: 'Inicio', href: '/', icon: House, group: 'inicio' },
   { label: 'Galería', fullLabel: 'Galería - Fichas', href: '/adopta', icon: PawPrint, group: 'galeria' },
   { label: 'Voluntariado', fullLabel: 'Voluntariado', href: '/voluntariado', icon: HeartHandshake, group: 'voluntariado' },
+  { label: 'Tienda', fullLabel: 'Tienda', href: '/tienda', icon: ShoppingBag, group: 'tienda' },
   { label: 'Transparencia', fullLabel: 'Transparencia', href: '/transparencia', icon: ChartNoAxesCombined, group: 'transparencia' },
 ];
 

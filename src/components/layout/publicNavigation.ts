@@ -1,4 +1,4 @@
-import { BookOpen, Heart, HeartHandshake, House, PawPrint, ChartNoAxesCombined } from 'lucide-react';
+import { BookOpen, Heart, HeartHandshake, House, PawPrint, ChartNoAxesCombined, ShoppingBag } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface PublicNavigationLink { label: string; href: string; depth?: 1 | 2 }
@@ -19,13 +19,13 @@ export const PUBLIC_NAVIGATION: PublicNavigationItem[] = [
     { label: 'Historias de éxito', href: '/historias-de-exito' },
   ] },
   { id: 'voluntariado', label: 'Voluntariado', href: '/voluntariado', icon: HeartHandshake, description: 'Tu tiempo también cambia vidas.' },
+  { id: 'tienda', label: 'Tienda', href: '/tienda', icon: ShoppingBag, description: 'Productos solidarios para apoyar a la manada.' },
   { id: 'ayudar', label: 'Ayudar', href: '/donaciones', icon: Heart, description: 'Encuentra tu forma de hacer la diferencia.', children: [
     { label: 'Donaciones', href: '/donaciones' },
     { label: 'Apadrinar', href: '/apadrina' },
     { label: 'Hogar temporal', href: '/hogar-temporal' },
     { label: 'Santuario', href: '/santuario' },
     { label: 'Campañas solidarias', href: '/campanas' },
-    { label: 'Tienda solidaria', href: '/tienda' },
     { label: 'Apoyo comunitario', href: '/apoyo-comunitario' },
     { label: 'Quiero apoyar', href: '/contacto/quiero-apoyar' },
   ] },
