@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Heart, House, LockKeyhole, Menu, PawPrint, ShieldCheck, HeartHandshake, WifiOff } from 'lucide-react';
+import { ChartNoAxesCombined, House, LockKeyhole, Menu, PawPrint, ShieldCheck, HeartHandshake, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOnlineStatus } from '@/components/pwa/useOnlineStatus';
@@ -13,7 +13,7 @@ const PRIMARY_ITEMS = [
   { label: 'Inicio', fullLabel: 'Inicio', href: '/', icon: House, group: 'inicio' },
   { label: 'Galería', fullLabel: 'Galería - Fichas', href: '/adopta', icon: PawPrint, group: 'galeria' },
   { label: 'Voluntariado', fullLabel: 'Voluntariado', href: '/voluntariado', icon: HeartHandshake, group: 'voluntariado' },
-  { label: 'Donar', fullLabel: 'Donaciones', href: '/donaciones', icon: Heart, group: 'ayudar' },
+  { label: 'Transparencia', fullLabel: 'Transparencia', href: '/transparencia', icon: ChartNoAxesCombined, group: 'transparencia' },
 ];
 
 export function PublicMobileNav() {
@@ -49,10 +49,10 @@ export function PublicMobileNav() {
     </AccessibleDialog>
     <nav className="public-mobile-dock" aria-label="Navegación móvil principal">
       {PRIMARY_ITEMS.map(({ label, fullLabel, href, icon: Icon, group }) => {
-        const active = !isMoreOpen && (primaryActiveHref === href || (group === 'galeria' && activeGroup === group));
-        return <Link key={href} to={href} aria-current={!isMoreOpen && activeHref === href ? 'page' : undefined} aria-label={fullLabel} className={cn('public-dock-item', active && 'is-active', href === '/donaciones' && 'public-dock-donate')}><span className="public-dock-icon"><Icon aria-hidden="true" strokeWidth={1.9} /></span><span>{label}</span></Link>;
+        const active = !isMoreOpen && (primaryActiveHref === href || (['galeria', 'transparencia'].includes(group) && activeGroup === group));
+        return <Link key={href} to={href} aria-current={!isMoreOpen && activeHref === href ? 'page' : undefined} aria-label={fullLabel} className={cn('public-dock-item', active && 'is-active', href === '/donaciones' && 'public-dock-donate')}><span className="public-dock-icon"><Icon aria-hidden="true" strokeWidth={1.9} /></span><span className={href === '/transparencia' ? 'public-dock-label-long' : undefined}>{label}</span></Link>;
       })}
-      <button type="button" onClick={() => setIsMoreOpen(true)} aria-expanded={isMoreOpen} aria-haspopup="dialog" className={cn('public-dock-item', (isMoreOpen || (!primaryActiveHref && activeGroup !== 'galeria')) && 'is-active')}><span className="public-dock-icon"><Menu aria-hidden="true" strokeWidth={1.9} /></span><span>Más</span></button>
+      <button type="button" aria-label="Más opciones" onClick={() => setIsMoreOpen(true)} aria-expanded={isMoreOpen} aria-haspopup="dialog" className={cn('public-dock-item', (isMoreOpen || (!primaryActiveHref && !['galeria', 'transparencia'].includes(activeGroup ?? ''))) && 'is-active')}><span className="public-dock-icon"><Menu aria-hidden="true" strokeWidth={1.9} /></span><span>Más</span></button>
     </nav>
   </>;
 }

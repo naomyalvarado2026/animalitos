@@ -1,6 +1,6 @@
 .public-header { background: color-mix(in srgb, var(--color-background) 94%, transparent); border-bottom: 1px solid transparent; backdrop-filter: blur(18px); transition: background .2s, box-shadow .2s; }
 .public-header.is-scrolled { border-color: var(--color-border); box-shadow: 0 4px 24px #00000008; }
-.public-header-inner { max-width: 1440px; height: 64px; margin: auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.public-header-inner { max-width: 1600px; height: 64px; margin: auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .public-brand { display: flex; flex-shrink: 0; }
 .public-desktop-nav { display: flex; align-items: center; gap: 3px; padding: 4px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-card); box-shadow: 0 2px 10px #00000004; }
 .public-nav-group { position: relative; }
@@ -28,10 +28,10 @@
 .public-more-groups a { display: flex; align-items: center; min-height: 44px; padding: 9px 10px; margin-left: -10px; border-radius: 10px; font-size: 13px; line-height: 1.4; }
 .public-more-admin { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--color-muted); border-radius: 14px; padding: 14px; margin-top: 24px; font-size: 13px; text-align: left; }
 .public-more-admin svg { width: 18px; height: 18px; flex-shrink: 0; }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .public-header-inner { padding: 0 18px; gap: 12px; }
-  .public-brand .brand-logo { max-width: 130px; height: auto; }
-  .public-nav-link { padding: 9px; gap: 5px; font-size: 11px; }
+@media (min-width: 1024px) and (max-width: 1535px) {
+  .public-header-inner { padding: 0 16px; gap: 8px; }
+  .public-brand .brand-logo { max-width: 120px; height: auto; }
+  .public-nav-link { padding: 9px 7px; gap: 4px; font-size: 11px; }
   .public-nav-link > svg:not(.public-nav-chevron) { display: none; }
   .public-header-actions a span { display: none; }
   .public-header-actions a svg { margin-right: 0; }
@@ -62,3 +62,11 @@
 .public-submenu li[data-depth], .public-more-groups li[data-depth] { margin-left: 12px; border-left: 1px solid var(--color-border); }
 .public-submenu li[data-depth="2"], .public-more-groups li[data-depth="2"] { margin-left: 24px; }
 .public-submenu li[data-depth] a, .public-more-groups li[data-depth] a { font-size: 12px; margin-left: 3px; padding-left: 10px; }
+
+.public-dock-label-long { font-size: 9px; }
+@media (max-width: 359px) {
+  .public-mobile-dock { display: flex; }
+  .public-dock-item { flex: 1; }
+  .public-dock-item.is-active { flex: 1.7; }
+  .public-dock-item:not(.is-active) > span:last-child { display: none; }
+}

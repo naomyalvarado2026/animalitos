@@ -1,4 +1,4 @@
-import { BookOpen, Heart, HeartHandshake, House, PawPrint } from 'lucide-react';
+import { BookOpen, Heart, HeartHandshake, House, PawPrint, ChartNoAxesCombined } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface PublicNavigationLink { label: string; href: string; depth?: 1 | 2 }
@@ -29,16 +29,18 @@ export const PUBLIC_NAVIGATION: PublicNavigationItem[] = [
     { label: 'Apoyo comunitario', href: '/apoyo-comunitario' },
     { label: 'Quiero apoyar', href: '/contacto/quiero-apoyar' },
   ] },
-  { id: 'conocenos', label: 'Conócenos', href: '/nosotros', icon: BookOpen, description: 'Nuestra historia, nuestro trabajo y nuestras cuentas.', children: [
+  { id: 'transparencia', label: 'Transparencia', href: '/transparencia', icon: ChartNoAxesCombined, description: 'Consulta cómo se reciben y utilizan los aportes.', children: [
+    { label: 'Transparencia', href: '/transparencia' },
+    { label: 'Ingresos', href: '/transparencia/ingresos' },
+    { label: 'Ingresos por donaciones', href: '/transparencia/ingresos/donaciones', depth: 1 },
+    { label: 'Ingresos por eventos', href: '/transparencia/ingresos/eventos', depth: 1 },
+    { label: 'Egresos', href: '/transparencia/egresos' },
+    { label: 'Donadores principales', href: '/donaciones/donadores-principales' },
+  ] },
+  { id: 'conocenos', label: 'Conócenos', href: '/nosotros', icon: BookOpen, description: 'Nuestra historia, nuestro trabajo y cómo contactarnos.', children: [
     { label: 'Nosotros', href: '/nosotros' },
     { label: 'Nuestra historia', href: '/nosotros/historia', depth: 1 },
     { label: 'En memoria de', href: '/en-memoria' },
-    { label: 'Transparencia', href: '/transparencia' },
-    { label: 'Ingresos', href: '/transparencia/ingresos', depth: 1 },
-    { label: 'Ingresos por donaciones', href: '/transparencia/ingresos/donaciones', depth: 2 },
-    { label: 'Ingresos por eventos', href: '/transparencia/ingresos/eventos', depth: 2 },
-    { label: 'Egresos', href: '/transparencia/egresos', depth: 1 },
-    { label: 'Donadores principales', href: '/donaciones/donadores-principales', depth: 1 },
     { label: 'Contacto', href: '/contacto' },
     { label: 'Recursos educativos', href: '/recursos' },
     { label: 'Preguntas frecuentes', href: '/faq' },

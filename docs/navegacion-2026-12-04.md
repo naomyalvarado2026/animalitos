@@ -30,3 +30,7 @@ Fuentes consultadas:
 ## Verificación
 
 Typecheck, lint, tests y build web; navegador a 320, 390 y 1024 px sin desbordamiento horizontal. Galería y Voluntariado muestran título y contexto. Más abre modal, Escape cierra y devuelve foco; Conócenos abre sus subpáginas sin salir de viewport. Página /app confirmó release pública y enlaces oficiales. La comprobación en un teléfono físico queda separada de estas pruebas.
+
+## Ajuste solicitado: Transparencia principal
+
+Transparencia pasa a ser un grupo principal independiente, con acceso directo en escritorio y barra móvil. Incluye resumen, ingresos, desglose por donaciones/eventos, egresos y donadores principales. En el dock móvil sustituye el acceso directo Donar; Donaciones permanece en Ayudar. Por debajo de 360 px se muestra el nombre del destino activo y los demás accesos conservan iconos y nombres accesibles, evitando comprimir los textos. Se reutilizan los mismos componentes y patrón de navegación revisados; no se incorporan bibliotecas.
