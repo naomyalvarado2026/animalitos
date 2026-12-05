@@ -176,7 +176,7 @@ test('las nuevas pantallas públicas respetan la paleta oficial del Manual de Ma
   assert.match(gate, /Continuar sin iniciar sesión/);
 });
 
-test('el proyecto Android nativo conserva identificador, seguridad, FileProvider y versión 1.2.0', () => {
+test('el proyecto Android nativo conserva identificador, seguridad, FileProvider y versión 1.2.1', () => {
   const gradle = readFileSync('android/app/build.gradle.kts', 'utf8');
   const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
 
@@ -184,8 +184,8 @@ test('el proyecto Android nativo conserva identificador, seguridad, FileProvider
   assert.match(gradle, /compileSdk\s*=\s*35/);
   assert.match(gradle, /minSdk\s*=\s*24/);
   assert.match(gradle, /targetSdk\s*=\s*35/);
-  assert.match(gradle, /versionCode\s*=.*\?:\s*1002000/);
-  assert.match(gradle, /versionName\s*=.*\?:\s*"1\.2\.0"/);
+  assert.match(gradle, /versionCode\s*=.*\?:\s*1002001/);
+  assert.match(gradle, /versionName\s*=.*\?:\s*"1\.2\.1"/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
   assert.match(manifest, /android:allowBackup="false"/);
   assert.match(manifest, /android:configChanges="[^"]*orientation[^"]*screenSize/);

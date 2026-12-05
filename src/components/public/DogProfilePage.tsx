@@ -7,6 +7,8 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ResilientImage } from '@/components/ui/ResilientImage';
+import LightboxGrid, { type LightboxImage } from '@/components/kokonutui/lightbox-grid';
+import ScrollIndex from '@/components/kokonutui/scroll-index';
 import { AdoptionRequestDialog } from './AdoptionRequestDialog';
 import { DogSocialCardPreview } from './DogSocialCardPreview';
 import { DogProductsSection } from './DogProductsSection';
@@ -59,6 +61,36 @@ function buildEditorialFallback(dog: Animal): DogEditorialProfile {
   };
 }
 
+function buildProfilePhotos(dog?: Animal): LightboxImage[] {
+  if (!dog) return [];
+
+  const candidates = [
+    { url: dog.main_image_url, label: 'foto principal' },
+    ...(Array.isArray(dog.gallery_urls)
+      ? dog.gallery_urls.map((url, index) => ({ url, label: `foto adicional ${index + 1}` }))
+      : []),
+  ];
+  const seen = new Set<string>();
+
+  return candidates.flatMap(({ url, label }) => {
+    if (typeof url !== 'string' || !url.trim()) return [];
+
+    try {
+      const resolved = new URL(assetUrl(url.trim()), window.location.origin);
+      const isSecureRemote = resolved.protocol === 'https:';
+      const isLocalDevelopment = resolved.protocol === 'http:' && resolved.origin === window.location.origin;
+      if (!isSecureRemote && !isLocalDevelopment) return [];
+
+      const src = resolved.href;
+      if (seen.has(src)) return [];
+      seen.add(src);
+      return [{ src, alt: `${dog.name}, ${label}` }];
+    } catch {
+      return [];
+    }
+  });
+}
+
 export function DogProfilePage() {
   const { slug = '' } = useParams();
   const [isAdoptOpen, setIsAdoptOpen] = useState(false);
@@ -75,6 +107,7 @@ export function DogProfilePage() {
   const dogs = useMemo(() => mergeRefugeDogs(query.data ?? []), [query.data]);
   const dog = dogs.find((item) => (item.adoption_slug || item.name.toLowerCase()) === slug);
   const editorial = savedEditorial || (dog ? buildEditorialFallback(dog) : undefined);
+  const profilePhotos = useMemo(() => buildProfilePhotos(dog), [dog]);
   const dogIndex = dog ? dogs.findIndex((item) => item.id === dog.id) : -1;
   const previous = dogIndex > 0 ? dogs[dogIndex - 1] : dogs[dogs.length - 1];
   const next = dogIndex >= 0 && dogIndex < dogs.length - 1 ? dogs[dogIndex + 1] : dogs[0];
@@ -118,7 +151,7 @@ export function DogProfilePage() {
     : null;
 
   return (
-    <div className="overflow-hidden bg-[var(--color-background)] pt-16 text-[var(--color-foreground)]">
+    <div className="overflow-x-clip bg-[var(--color-background)] pt-16 text-[var(--color-foreground)]">
       <Helmet>
         <title>{dog.name} busca familia | AdoptaME</title>
         <meta name="description" content={dog.description} />
@@ -186,7 +219,21 @@ export function DogProfilePage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[.72fr_1.28fr] lg:px-10 lg:py-24">
+      {profilePhotos.length > 0 && (
+        <LightboxGrid
+          images={profilePhotos}
+          title={`Fotos de ${dog.name}`}
+          className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 lg:px-10"
+        />
+      )}
+
+      <ScrollIndex
+        scroller="window"
+        selector=".dog-profile-editorial h2, .dog-profile-editorial h3"
+        className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-10"
+      >
+        <div className="dog-profile-editorial min-w-0">
+          <section className="mx-auto grid max-w-7xl gap-12 py-16 lg:grid-cols-[.72fr_1.28fr] lg:py-24">
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <p className="text-xs font-extrabold uppercase tracking-[.17em] text-[var(--color-primary)]">Su historia completa</p>
           <h2 className="mt-4 font-heading text-4xl font-extrabold leading-[.95] tracking-[-.06em] sm:text-5xl">
@@ -210,10 +257,11 @@ export function DogProfilePage() {
             </blockquote>
           )}
         </div>
-      </section>
+          </section>
 
-      <section className="border-y border-[var(--color-border)] bg-[var(--color-muted)]/60 py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <section className="relative py-16 lg:py-24">
+            <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 border-y border-[var(--color-border)] bg-[var(--color-muted)]/60" />
+            <div className="relative mx-auto max-w-7xl">
           <div className="max-w-2xl">
             <p className="text-xs font-extrabold uppercase tracking-[.17em] text-[var(--color-primary)]">Su línea de vida</p>
             <h2 className="mt-4 font-heading text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">Rescate, recuperación y presente.</h2>
@@ -238,10 +286,10 @@ export function DogProfilePage() {
               </motion.article>
             ))}
           </div>
-        </div>
-      </section>
+            </div>
+          </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+          <section className="mx-auto max-w-7xl py-16 lg:py-24">
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           <article className="rounded-[1.5rem] border border-[var(--color-border)] bg-[var(--color-card)] p-6">
             <Stethoscope className="h-6 w-6 text-[#ff8069]" />
@@ -273,7 +321,9 @@ export function DogProfilePage() {
             </p>
           </article>
         </div>
-      </section>
+          </section>
+        </div>
+      </ScrollIndex>
 
       <DogProductsSection dogSlug={slug} dogName={dog.name} />
 

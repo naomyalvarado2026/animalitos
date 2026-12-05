@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -18,6 +18,8 @@ import { usePublicSettings } from '@/lib/publicSettings';
 import { ResilientImage } from '@/components/ui/ResilientImage';
 import { assetUrl } from '@/lib/assets';
 import { ContextualFaq } from './ContextualFaq';
+import { AnimatedBeam } from './effects/AnimatedBeam';
+import { AnimatedGradientText } from './effects/AnimatedGradientText';
 import './AdoptionProcessPage.css';
 
 type ProcessStep = { number: string; title: string; text: string };
@@ -72,10 +74,13 @@ export function AdoptionProcessPage() {
   const [selectedStepIndex, setSelectedStepIndex] = useState(0);
   const steps = useMemo(() => parseProcessSteps(settings?.adoption_process_steps), [settings?.adoption_process_steps]);
   const activeStepIndex = Math.min(selectedStepIndex, steps.length - 1);
+  const beamContainerRef = useRef<HTMLElement>(null);
+  const beamFromRef = useRef<HTMLSpanElement>(null);
+  const beamToRef = useRef<HTMLSpanElement>(null);
 
   return (
     <div className="adoption-process-page bg-[var(--color-background)] pt-16 text-[var(--color-foreground)]">
-      <section aria-labelledby="adoption-process-title" className="process-hero px-5 py-8 sm:px-8 lg:py-12">
+      <section aria-labelledby="adoption-process-title" className="process-hero px-5 py-6 sm:px-8 sm:py-8 lg:py-12">
         <div className="process-hero-grid process-container">
           <div className="process-hero-copy min-w-0">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-[var(--color-primary)] sm:text-sm">
@@ -83,7 +88,7 @@ export function AdoptionProcessPage() {
               Acompañamiento por etapas
             </p>
             <h1 id="adoption-process-title" className="process-hero-title mt-5 font-heading font-extrabold">
-              Adoptar también <span className="text-[#f0644a]">se vive acompañado.</span>
+              Adoptar también <AnimatedGradientText className="process-gradient-text">se vive acompañado.</AnimatedGradientText>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--color-muted-foreground)] sm:text-lg">
               {settings?.process_intro?.trim() || 'Te guiamos de forma cercana y transparente en cada etapa, para que tomes una decisión informada y con tranquilidad.'}
@@ -253,8 +258,23 @@ export function AdoptionProcessPage() {
         <ContextualFaq category="adoption" title="Antes de dar el sí, despeja tus dudas." />
       </div>
 
-      <section aria-labelledby="adoption-next-step-title" className="bg-[#17022b] px-5 py-16 text-white sm:px-8 lg:py-20">
-        <div className="mx-auto max-w-4xl text-center">
+      <section ref={beamContainerRef} aria-labelledby="adoption-next-step-title" className="relative isolate overflow-hidden bg-[#17022b] px-5 py-16 text-white sm:px-8 lg:py-20">
+        <span ref={beamFromRef} aria-hidden="true" className="pointer-events-none absolute left-[8%] top-8 h-px w-px" />
+        <span ref={beamToRef} aria-hidden="true" className="pointer-events-none absolute right-[8%] top-8 h-px w-px" />
+        <AnimatedBeam
+          containerRef={beamContainerRef}
+          fromRef={beamFromRef}
+          toRef={beamToRef}
+          className="z-0"
+          pathColor="#e0beff"
+          gradientStartColor="#ff8069"
+          gradientStopColor="#e0beff"
+          pathOpacity={0.18}
+          pathWidth={1.5}
+          duration={2.6}
+          repeat={0}
+        />
+        <div className="relative z-10 mx-auto max-w-4xl text-center">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#ff8069]">¿Listo para empezar?</p>
           <h2 id="adoption-next-step-title" className="mt-4 font-heading text-4xl font-extrabold tracking-[-.025em] sm:text-5xl">
             Tu próximo mejor amigo puede estar esperando.

@@ -7,10 +7,10 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDateShort } from '@/lib/utils';
+import { AdminFinanceWidgets, getPublishedFinanceWindow, type PublishedFinanceRecord } from './finance/AdminFinanceWidgets';
 
 type ActivityItem = {
-  id: string;
-  description: string;
+  category: string | null;
   amount_usd: number;
   date: string;
   type: 'income' | 'expense';
@@ -24,6 +24,8 @@ type DashboardData = {
   pendingApplications: number | null;
   availableDogs: number | null;
   registeredProfiles: number | null;
+  publishedIncomeRecords: PublishedFinanceRecord[] | null;
+  publishedExpenseRecords: PublishedFinanceRecord[] | null;
   errors: string[];
   updatedAt: string;
 };
@@ -39,12 +41,39 @@ function responseError(resource: string, error: { message?: string } | null) {
   return error ? `${resource}: ${error.message || 'no fue posible consultar Supabase'}` : null;
 }
 
+function completeFinanceResult<T>(result: { data: T[] | null; count: number | null; error: { message?: string } | null }) {
+  if (result.error) return result;
+  if (result.count === null || result.data === null || result.data.length !== result.count) {
+    return { ...result, data: null, error: { message: 'consulta incompleta; no se muestran totales parciales' } };
+  }
+  return result;
+}
+
 function sumAmounts(rows: Array<{ amount_usd?: number | null }> | null) {
   return rows?.reduce((sum, row) => sum + Number(row.amount_usd ?? 0), 0) ?? null;
 }
 
 function countResult(result: { count: number | null; error: { message?: string } | null }) {
   return result.error ? null : result.count ?? 0;
+}
+
+const FINANCE_CATEGORY_LABELS: Record<string, string> = {
+  donation: 'Donaciones',
+  event: 'Eventos',
+  food: 'Alimentación',
+  medical: 'Atención médica',
+  veterinary: 'Atención veterinaria',
+  infrastructure: 'Infraestructura',
+  services: 'Servicios',
+  marketing: 'Difusión',
+  salary: 'Personal',
+  utilities: 'Servicios básicos',
+  supplies: 'Insumos',
+  other: 'Otros',
+};
+
+function formatFinanceCategory(category: string | null) {
+  return FINANCE_CATEGORY_LABELS[category ?? 'other'] ?? 'Otros';
 }
 
 interface StatItem {
@@ -58,29 +87,39 @@ interface StatItem {
 export function AdminDashboard() {
   const { profile } = useAuth();
   const { formatAmount } = useCurrency();
+  const financeWindow = getPublishedFinanceWindow();
 
   const statsQuery = useQuery<DashboardData>({
-    queryKey: ['admin-dashboard-stats'], staleTime: 60_000,
+    queryKey: ['admin-dashboard-stats', financeWindow.today], staleTime: 60_000,
     queryFn: async () => {
-      const [incomeRes, expenseRes, donorRes, applicationRes, animalRes, profileRes] = await Promise.all([
-        supabase.from('income_records').select('amount_usd').eq('is_demo', false),
-        supabase.from('expense_records').select('amount_usd').eq('is_demo', false),
+      const [incomeRaw, expenseRaw, publishedIncomeRaw, publishedExpenseRaw, donorRes, applicationRes, animalRes, profileRes] = await Promise.all([
+        supabase.from('income_records').select('amount_usd', { count: 'exact' }).eq('is_demo', false),
+        supabase.from('expense_records').select('amount_usd', { count: 'exact' }).eq('is_demo', false),
+        supabase.from('income_records').select('amount_usd, date, category', { count: 'exact' }).eq('is_public', true).eq('is_demo', false).gte('date', financeWindow.incomeStart).lte('date', financeWindow.today),
+        supabase.from('expense_records').select('amount_usd, date, category', { count: 'exact' }).eq('is_public', true).eq('is_demo', false).gte('date', financeWindow.expenseStart).lte('date', financeWindow.today),
         supabase.from('donors').select('id', { count: 'exact', head: true }),
         supabase.from('adoption_applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         supabase.from('animals').select('id, status, species'),
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
       ]);
 
+      const incomeTotalRes = completeFinanceResult(incomeRaw);
+      const expenseTotalRes = completeFinanceResult(expenseRaw);
+      const publishedIncomeRes = completeFinanceResult(publishedIncomeRaw);
+      const publishedExpenseRes = completeFinanceResult(publishedExpenseRaw);
+
       const errors = [
-        responseError('Ingresos', incomeRes.error),
-        responseError('Egresos', expenseRes.error),
+        responseError('Ingresos históricos', incomeTotalRes.error),
+        responseError('Egresos históricos', expenseTotalRes.error),
+        responseError('Ingresos publicados para widgets', publishedIncomeRes.error),
+        responseError('Egresos publicados para widgets', publishedExpenseRes.error),
         responseError('Donadores', donorRes.error),
         responseError('Solicitudes de adopción', applicationRes.error),
         responseError('Perritos', animalRes.error),
         responseError('Perfiles', profileRes.error),
       ].filter((error): error is string => Boolean(error));
-      const totalIncome = incomeRes.error ? null : sumAmounts(incomeRes.data);
-      const totalExpense = expenseRes.error ? null : sumAmounts(expenseRes.data);
+      const totalIncome = incomeTotalRes.error ? null : sumAmounts(incomeTotalRes.data);
+      const totalExpense = expenseTotalRes.error ? null : sumAmounts(expenseTotalRes.data);
       const availableDogs = animalRes.error ? null : (animalRes.data ?? []).filter((animal) => animal.species === 'dog' && animal.status === 'available').length;
 
       return {
@@ -91,6 +130,16 @@ export function AdminDashboard() {
         pendingApplications: applicationRes.error ? null : applicationRes.count ?? 0,
         availableDogs,
         registeredProfiles: profileRes.error ? null : profileRes.count ?? 0,
+        publishedIncomeRecords: publishedIncomeRes.error ? null : (publishedIncomeRes.data ?? []).map((record) => ({
+          amount_usd: record.amount_usd,
+          category: record.category,
+          date: record.date,
+        })),
+        publishedExpenseRecords: publishedExpenseRes.error ? null : (publishedExpenseRes.data ?? []).map((record) => ({
+          amount_usd: record.amount_usd,
+          category: record.category,
+          date: record.date,
+        })),
         errors,
         updatedAt: new Date().toISOString(),
       };
@@ -101,8 +150,8 @@ export function AdminDashboard() {
     queryKey: ['admin-recent-activity'], staleTime: 60_000,
     queryFn: async () => {
       const [incomeRes, expenseRes] = await Promise.all([
-        supabase.from('income_records').select('id, description, amount_usd, date').eq('is_demo', false).order('created_at', { ascending: false }).limit(5),
-        supabase.from('expense_records').select('id, description, amount_usd, date').eq('is_demo', false).order('created_at', { ascending: false }).limit(5),
+        supabase.from('income_records').select('category, amount_usd, date').eq('is_public', true).eq('is_demo', false).order('created_at', { ascending: false }).limit(5),
+        supabase.from('expense_records').select('category, amount_usd, date').eq('is_public', true).eq('is_demo', false).order('created_at', { ascending: false }).limit(5),
       ]);
       const errors = [responseError('Ingresos recientes', incomeRes.error), responseError('Egresos recientes', expenseRes.error)].filter((error): error is string => Boolean(error));
       const items = [
@@ -157,8 +206,8 @@ export function AdminDashboard() {
   };
 
   const statItems: StatItem[] = [
-    { label: 'Ingresos registrados', value: formatMetric(stats?.totalIncome, true), icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/20' },
-    { label: 'Egresos registrados', value: formatMetric(stats?.totalExpense, true), icon: TrendingDown, color: 'text-rose-500', bg: 'bg-rose-50 dark:bg-rose-950/20' },
+    { label: 'Total histórico de ingresos', value: formatMetric(stats?.totalIncome, true), icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/20' },
+    { label: 'Total histórico de egresos', value: formatMetric(stats?.totalExpense, true), icon: TrendingDown, color: 'text-rose-500', bg: 'bg-rose-50 dark:bg-rose-950/20' },
     { label: 'Balance registrado', value: formatMetric(stats?.balance, true), icon: DollarSign, color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20' },
     { label: 'Perritos disponibles', value: formatMetric(stats?.availableDogs), icon: PawPrint, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-950/20' },
     { label: 'Solicitudes pendientes', value: formatMetric(stats?.pendingApplications), icon: ClipboardList, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20' },
@@ -247,12 +296,25 @@ export function AdminDashboard() {
         ))}
       </div>}
 
+      {statsQuery.isLoading ? (
+        <section aria-labelledby="published-finance-title" aria-busy="true" className="space-y-4">
+          <div><h2 id="published-finance-title" className="font-heading text-lg font-bold">Finanzas publicadas</h2><p className="mt-1 text-sm text-[var(--color-muted-foreground)]">Consultando registros publicados…</p></div>
+          <div className="h-72 animate-pulse rounded-2xl border border-[var(--color-border)] bg-[var(--color-muted)]/30" />
+        </section>
+      ) : (
+        <AdminFinanceWidgets
+          asOfDate={financeWindow.today}
+          incomeRecords={stats?.publishedIncomeRecords ?? null}
+          expenseRecords={stats?.publishedExpenseRecords ?? null}
+        />
+      )}
+
       <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6" aria-labelledby="commerce-heading"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="commerce-heading" className="font-heading text-lg font-bold">Tienda y merchandising</h2><p className="mt-1 text-sm text-[var(--color-muted-foreground)]">Separa los diseños en preparación de los productos listos para vender.</p></div><Link to="/admin/productos" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-primary-foreground)]"><Package className="h-4 w-4" />Gestionar colección</Link></div>{commerceQuery.isError ? <p role="alert" className="mt-4 text-sm">No pudimos consultar productos y pedidos. Usa Actualizar datos para reintentar.</p> : <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{[{label:'Diseños propuestos',value:commerceQuery.data?.proposals,href:'/admin/productos'}, {label:'Productos con stock',value:commerceQuery.data?.published,href:'/admin/productos'}, {label:'Colores activos',value:commerceQuery.data?.variants,href:'/admin/productos'}, {label:'Pedidos pendientes',value:commerceQuery.data?.pending,href:'/admin/pedidos'}].map(item => <Link key={item.label} to={item.href} className="rounded-xl bg-[var(--color-muted)]/50 p-4 hover:bg-[var(--color-accent)]"><span className="block font-heading text-2xl font-bold">{commerceQuery.isPending ? '…' : item.value ?? '—'}</span><span className="mt-1 block text-xs text-[var(--color-muted-foreground)]">{item.label}</span></Link>)}</div>}<Link to="/admin/pedidos" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--color-primary)]"><ShoppingBag className="h-4 w-4" />Revisar pedidos →</Link></section>
 
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-[var(--color-muted-foreground)]">Exporta una instantánea de las métricas visibles, sin datos personales.</p><button disabled={!stats || statsQuery.isFetching} type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--color-border)] px-4 text-sm disabled:opacity-50" onClick={() => { const lines = [['Métrica', 'Valor'], ...statItems.map(item => [item.label, item.value]), ['Actualizado', stats?.updatedAt ?? '']]; const csv = '\uFEFF' + lines.map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"').join(';')).join('\r\n'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'adoptame-resumen.csv'; anchor.click(); URL.revokeObjectURL(url); }}><Download className="h-4 w-4" />Exportar resumen CSV</button></div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Actividad financiera reciente</CardTitle>
+          <CardTitle className="text-lg">Actividad financiera publicada reciente</CardTitle>
         </CardHeader>
         <CardContent>
           {activityQuery.isLoading ? <div className="h-24 animate-pulse rounded-xl bg-[var(--color-muted)]/30" aria-label="Cargando actividad" /> : activityQuery.data?.error ? <p role="alert" className="py-8 text-center text-sm text-rose-600 dark:text-rose-400">No fue posible consultar la actividad financiera. Revisa el aviso anterior.</p> : activityQuery.data?.items.length === 0 ? (
@@ -261,8 +323,8 @@ export function AdminDashboard() {
             </p>
           ) : (
             <div className="divide-y divide-[var(--color-border)]">
-              {activityQuery.data?.items.map((item) => (
-                <div key={`${item.type}-${item.id}`} className="flex items-center justify-between py-3 gap-4">
+              {activityQuery.data?.items.map((item, index) => (
+                <div key={`${item.type}-${item.date}-${item.category}-${index}`} className="flex items-center justify-between py-3 gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                       item.type === 'income'
@@ -274,7 +336,7 @@ export function AdminDashboard() {
                         : <TrendingDown className="h-4 w-4 text-rose-500" />
                       }
                     </div>
-                    <p className="text-sm truncate">{item.description}</p>
+                    <p className="text-sm truncate">{formatFinanceCategory(item.category)}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className={`font-semibold text-sm ${

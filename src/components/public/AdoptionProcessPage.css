@@ -8,6 +8,7 @@
 .process-hero-title { font-size: clamp(2.375rem, 4.3vw, 3.75rem); letter-spacing: -.03em; overflow-wrap: break-word; }
 .process-hero-title span { display: block; }
 .process-group-figure { width: 100%; margin: 0; }
+.process-gradient-text { display: block; }
 .process-group-image { position: static; display: block; width: 100%; height: auto; aspect-ratio: 1400 / 788; max-width: 100%; object-fit: contain; border-radius: 24px; }
 .process-readiness-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 .process-readiness-figure { min-width: 0; margin: 0; padding: 12px; }
@@ -17,6 +18,7 @@
   .process-readiness-figure { padding: 20px; }
 }
 @media (max-width: 639px) {
+  .process-hero-grid { gap: 20px; }
   .process-group-image { border-radius: 18px; }
   .process-hero-title { font-size: clamp(2.125rem, 9.6vw, 3rem); }
 }

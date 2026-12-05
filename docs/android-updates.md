@@ -31,7 +31,7 @@ Ejemplo de manifiesto (el hash debe calcularse sobre el APK final):
 }
 ```
 
-El workflow `.github/workflows/android-apk.yml` sincroniza el bundle web, compila, verifica la firma y genera los tres assets. Usa Node 24 y JDK 21. Para ejecución manual: `release_tag=android-v1.2.0`, `version_name=1.2.0`. Todos los disparadores calculan el mismo versionCode: `major*1000000 + minor*1000 + patch` (1.2.0 = 1002000; 1.2.1 = 1002001). Los componentes minor y patch deben estar entre 0 y 999. No reutilizar una versión publicada para entregar otro binario.
+El workflow `.github/workflows/android-apk.yml` sincroniza el bundle web, compila, verifica la firma y genera los tres assets. Usa Node 24 y JDK 21. Para ejecución manual de esta compilación: `release_tag=android-v1.2.1`, `version_name=1.2.1`. Todos los disparadores calculan el mismo versionCode: `major*1000000 + minor*1000 + patch` (1.2.0 = 1002000; 1.2.1 = 1002001). Los componentes minor y patch deben estar entre 0 y 999. No reutilizar una versión publicada para entregar otro binario.
 
 La versión 1.1.0 ya tenía un actualizador que ofrece descargar una versión semántica superior. Por ello puede ofrecer instalar 1.2.0; la descarga automática con estas verificaciones se aplica desde 1.2.0 en adelante. No se puede cambiar el comportamiento nativo de un APK que ya está instalado mediante una modificación de la web.
 
@@ -66,3 +66,11 @@ Web publicada con navegación nueva: commit `44f4ad38a0030bf4f7ad99a0831580f9c42
 Para completar el canal: configurar en el repositorio GitHub los secretos ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS y ANDROID_KEY_PASSWORD usando la clave original local; no poner sus valores en el chat, código ni documentos. Configuración: https://github.com/naomyalvarado2026/animalitos/settings/secrets/actions . Después reintentar el workflow fallido. El conector de esta sesión no expone gestión de secretos o subida de assets release; la conexión browser de Chrome devolvió Browser attachment requires a network policy y no pudo utilizarse. La sesión CLI activa no corresponde al propietario Naomy, por lo que no se usó para escribir.
 
 El APK local se recompiló incorporando Transparencia como sección principal independiente y acceso directo móvil, manteniendo versión 1.2.0 porque aún no se ha publicado. El bloqueo de firma CI descrito anteriormente sigue pendiente.
+
+## Integración del catálogo y compilación local — 5 diciembre 2026
+
+La siguiente compilación local se prepara como versión **1.2.1** (`versionCode` **1002001**) para que pueda actualizar instalaciones de la versión 1.2.0. Incluye el bundle web sincronizado, avisos de licencias y las mejoras de navegación, adopción, donaciones y administración. Los archivos locales son `android/release-out/AdoptaME-android.apk`, `AdoptaME-android.apk.sha256` y `AdoptaME-android.json`; sus checksums y datos se regeneran tras compilar.
+
+La publicación pública consultada el 5 de diciembre de 2026 sigue siendo `android-v1.1.0`. Esa release tiene APK y checksum, pero no el manifiesto JSON que `ApkUpdater.kt` exige para descargar y validar una actualización. La publicación 1.2.1 no se realizó desde esta sesión; para que el actualizador la distribuya automáticamente, la release estable debe incluir APK firmado con la clave original, checksum y JSON, bajo el tag `android-v1.2.1`. Android seguirá mostrando su confirmación de instalación y el permiso de origen cuando corresponda.
+
+La compilación local 1.2.1 terminó correctamente el 5 de diciembre de 2026: `versionCode` 1002001, `minSdk` 24, `targetSdk` 35 y tamaño de 26,857,144 bytes. `apksigner verify` confirmó el mismo certificado SHA-256 que el APK anterior: `fe3aa7d41f2f20ad39477799dbb21915bd901034bffaede512202d933b8badfb`. El SHA-256 del APK es `4e9d913a00b43c14774806716e7f83945c2675b442eaa6f5e80c0f99c1866111`; el manifiesto JSON y el archivo `.sha256` locales coinciden, y el APK contiene el bundle web y `THIRD-PARTY-NOTICES.md`. Se conservó una copia local de los artefactos anteriores de 1.2.0. Esta validación local no equivale a publicar la release ni a probar la instalación en un dispositivo.

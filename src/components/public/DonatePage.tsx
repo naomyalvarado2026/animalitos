@@ -10,6 +10,7 @@ import { useCurrency } from '@/contexts/CurrencyContext';
 import { usePublicSettings } from '@/lib/publicSettings';
 import { ContextualFaq } from './ContextualFaq';
 import { DogStoryMoment } from './DogStoryMoment';
+import { InkSupportSpotlight } from './InkSupportSpotlight';
 
 const PRESET_AMOUNTS_USD = [10, 25, 50, 100, 250];
 
@@ -228,6 +229,8 @@ export function DonatePage() {
           </div>
         </div>
       </section>
+
+      <InkSupportSpotlight continueHref={`/contacto?tipo=donacion&${donationQueryString}`} />
 
       <DogStoryMoment slug="tigresa" eyebrow="Una ayuda con nombre propio" title="El cuidado diario sostiene historias como la de Tigresa." />
 

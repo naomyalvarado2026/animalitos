@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Baby, Check, CheckCircle2, Heart, House, MapPin, PawPrint, RotateCcw, Ruler, Search, Share2, ShieldCheck, Sparkles, Stethoscope, X } from 'lucide-react';
@@ -16,6 +16,9 @@ import { AdoptionRequestDialog } from './AdoptionRequestDialog';
 import { PetMatchmaker } from './PetMatchmaker';
 import { mergeRefugeDogs } from '@/lib/refugeDogs';
 import type { Animal } from '@/types';
+import { Highlighter } from './effects/Highlighter';
+import { SpiralDogGallery } from './effects/SpiralDogGallery';
+import { SmoothCursor } from './effects/SmoothCursor';
 
 type GalleryMode = 'all' | 'medical' | 'favorites';
 
@@ -62,6 +65,14 @@ export function AdoptionGalleryPage() {
   const { hash } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const dismissedSlugRef = useRef<string | null>(null);
+  const spiralSurfaceRef = useRef<HTMLDivElement | null>(null);
+  const [spiralSurfaceReady, setSpiralSurfaceReady] = useState(false);
+  const setSpiralSurface = useCallback((node: HTMLDivElement | null) => {
+    const wasReady = Boolean(spiralSurfaceRef.current);
+    if (spiralSurfaceRef.current === node) return;
+    spiralSurfaceRef.current = node;
+    if (wasReady !== Boolean(node)) setSpiralSurfaceReady(Boolean(node));
+  }, []);
   const modeParam = searchParams.get('modo');
   const sizeParam = searchParams.get('tamano');
   const ageParam = searchParams.get('edad');
@@ -159,6 +170,12 @@ export function AdoptionGalleryPage() {
     setIsModalOpen(true);
   };
 
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
+
   useEffect(() => {
     if (!slug) {
       dismissedSlugRef.current = null;
@@ -197,7 +214,13 @@ export function AdoptionGalleryPage() {
     [adoptableAnimals, ageFilter, favorites, galleryMode, search, sizeFilter],
   );
 
-  const heroAnimals = adoptableAnimals.slice(0, 2);
+  const heroAnimals = useMemo(() => adoptableAnimals.slice(0, 6), [adoptableAnimals]);
+  const spiralGalleryItems = useMemo(() => heroAnimals.map((animal) => ({
+    src: getAnimalImageUrl(animal),
+    alt: `${animal.name}, ${animal.breed || 'perrito'} en adopción`,
+    name: animal.name,
+    href: `/adopta/${animal.adoption_slug || slugify(animal.name)}`,
+  })), [heroAnimals]);
   const activeFilterCount = Number(galleryMode !== 'all') + Number(sizeFilter !== 'all') + Number(ageFilter !== 'all') + Number(Boolean(search.trim()));
   const resetFilters = () => {
     const next = new URLSearchParams(searchParams);
@@ -215,7 +238,6 @@ export function AdoptionGalleryPage() {
       )}
 
       <section className="relative bg-[#17022b] py-12 text-[#faf7fd] sm:py-16 lg:py-20">
-        <div className="pointer-events-none absolute -left-28 top-6 h-72 w-72 rounded-full border-[62px] border-[#ff8069]/12" />
         <div className="pointer-events-none absolute right-[8%] top-0 h-32 w-32 rounded-full bg-[#e0beff]/15 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:px-10">
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
@@ -232,7 +254,7 @@ export function AdoptionGalleryPage() {
               <Button
                 size="xl"
                 className="bg-[#ff8069] text-[#17022b] hover:bg-[#ff9885]"
-                onClick={() => document.getElementById('perritos')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => scrollToSection('perritos')}
               >
                 Explorar los {adoptableAnimals.length} perfiles <ArrowRight />
               </Button>
@@ -240,7 +262,7 @@ export function AdoptionGalleryPage() {
                 size="xl"
                 variant="ghost"
                 className="border border-white/20 text-white hover:bg-white/10"
-                onClick={() => document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => scrollToSection('matchmaker')}
               >
                 <Sparkles className="text-[#e0beff]" /> Orientación de afinidad
               </Button>
@@ -256,6 +278,10 @@ export function AdoptionGalleryPage() {
                 <Check className="h-4 w-4 text-[#ff8069]" /> Adopción responsable
               </span>
             </div>
+            <div className="mt-6 inline-flex w-fit items-center gap-3 rounded-2xl border border-[#ff8069]/35 bg-white/[.06] px-4 py-2.5 text-[#faf7fd]">
+              <span className="font-heading text-2xl font-extrabold text-[#ff8069]">{isLoading ? '…' : adoptableAnimals.length}</span>
+              <span className="max-w-44 text-xs font-bold leading-snug text-[#f1e2ff]/80">historias verificadas que esperan un hogar</span>
+            </div>
             {isError && (
               <p role="status" className="mt-4 rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-[#f1e2ff]/75">
                 Estás viendo las historias verificadas del refugio. La sincronización en vivo se actualizará en breve.
@@ -263,36 +289,18 @@ export function AdoptionGalleryPage() {
             )}
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.08 }}
-            className="relative mx-auto hidden w-full max-w-xl md:block lg:translate-x-4"
-          >
-            <div className="relative ml-auto w-[86%] overflow-hidden rounded-[2rem] border-[6px] border-white/10 bg-[#3c096c]/40 shadow-2xl">
-              <ResilientImage
-                src={heroAnimals[0] ? getAnimalImageUrl(heroAnimals[0]) : assetUrl('/images/dog_max.jpg')}
-                alt={heroAnimals[0] ? `${heroAnimals[0].name}, perrito en adopción` : 'Perrito en adopción'}
-                className="aspect-[16/11] w-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#17022b]/95 via-[#17022b]/45 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 sm:left-36">
-                <p className="text-xs font-bold uppercase tracking-[.14em] text-[#e0beff]">Conoce a</p>
-                <p className="mt-0.5 font-heading text-3xl font-extrabold">{heroAnimals[0]?.name ?? 'tu próximo amigo'}</p>
-                <p className="mt-0.5 text-xs text-[#f1e2ff]/75">{heroAnimals[0]?.breed || 'Una historia esperando familia'}</p>
-              </div>
-            </div>
-            {heroAnimals[1] && (
-              <div className="absolute -bottom-5 left-2 hidden w-36 rotate-[-4deg] overflow-hidden rounded-2xl border-4 border-[#faf7fd] bg-[#faf7fd] text-[#17022b] shadow-xl sm:block">
-                <ResilientImage src={getAnimalImageUrl(heroAnimals[1])} alt={`${heroAnimals[1].name}, perrito en adopción`} className="aspect-square w-full object-cover" />
-                <p className="px-3 py-1.5 font-heading text-base font-extrabold">{heroAnimals[1].name}</p>
-              </div>
-            )}
-            <div className="absolute -right-2 top-5 rounded-2xl bg-[#ff8069] px-4 py-2.5 text-[#17022b] shadow-xl">
-              <span className="block font-heading text-2xl font-extrabold">{isLoading ? '…' : adoptableAnimals.length}</span>
-              <span className="text-[11px] font-bold">historias esperando</span>
-            </div>
-          </motion.div>
+          <div className="relative mx-auto w-full max-w-xl lg:translate-x-4">
+            <SpiralDogGallery
+              ariaLabel="Vista destacada de perritos en adopción"
+              items={spiralGalleryItems}
+              surfaceRef={setSpiralSurface}
+            />
+            {spiralSurfaceReady && <SmoothCursor
+              cursor={<span className="translate-x-3 translate-y-3 rounded-full bg-[#ff8069]/90 p-1.5 text-[#17022b] shadow-md"><PawPrint aria-hidden="true" className="h-4 w-4" /></span>}
+              scopeRef={spiralSurfaceRef}
+            />}
+          </div>
+
         </div>
       </section>
 
@@ -334,7 +342,7 @@ export function AdoptionGalleryPage() {
               )}
               <button
                 type="button"
-                onClick={() => document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => scrollToSection('matchmaker')}
                 className="hidden items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-1.5 text-xs font-bold text-[var(--color-foreground)] transition hover:border-[var(--color-primary)] sm:inline-flex"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#ff8069]" /> ¿No sabes por dónde empezar?
@@ -620,7 +628,7 @@ export function AdoptionGalleryPage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[.16em] text-[#e0beff]">Un sí bien acompañado</p>
             <h2 className="mt-3 max-w-2xl font-heading text-4xl font-extrabold tracking-[-.05em] sm:text-5xl">
-              La adopción no termina cuando llega a casa.
+              La adopción <Highlighter isView color="#ff8069" animationDuration={450} iterations={1}>no termina</Highlighter> cuando llega a casa.
             </h2>
             <p className="mt-4 max-w-xl leading-relaxed text-[#f1e2ff]/78">
               Compartimos información honesta, preparamos el encuentro y seguimos cerca durante la adaptación.
@@ -630,7 +638,7 @@ export function AdoptionGalleryPage() {
             <Button
               size="lg"
               className="bg-[#ff8069] text-[#17022b] hover:bg-[#ff9885]"
-              onClick={() => document.getElementById('perritos')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => scrollToSection('perritos')}
             >
               Encontrar a mi compañero <ArrowRight />
             </Button>

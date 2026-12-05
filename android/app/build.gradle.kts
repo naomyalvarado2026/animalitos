@@ -32,8 +32,8 @@ android {
     applicationId = "org.adoptame.animalitos"
     minSdk = 24
     targetSdk = 35
-    versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 1002000
-    versionName = (project.findProperty("appVersionName") as String?)?.ifBlank { null } ?: "1.2.0"
+    versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 1002001
+    versionName = (project.findProperty("appVersionName") as String?)?.ifBlank { null } ?: "1.2.1"
   }
 
   signingConfigs {

@@ -1,0 +1,2 @@
+.animate-gradient[data-animate="true"] { animation: adoptame-gradient 2.4s ease-in-out 1 both; }
+@keyframes adoptame-gradient { to { background-position: var(--bg-size) 0; } }
