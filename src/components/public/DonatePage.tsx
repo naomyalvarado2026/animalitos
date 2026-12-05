@@ -116,7 +116,7 @@ export function DonatePage() {
                 }`}
               >
                 <Repeat className="h-3.5 w-3.5" />
-                Suscripción Mensual
+                Donación Mensual
               </button>
             </div>
 
