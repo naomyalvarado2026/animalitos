@@ -107,10 +107,7 @@
     backdrop-filter: var(--backdrop-blur) !important;
   }
 
-  nav, header, aside {
-    background-color: var(--color-card);
-    border-color: var(--color-border);
-  }
+  /* Surface backgrounds belong to components, not semantic HTML tags. */
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

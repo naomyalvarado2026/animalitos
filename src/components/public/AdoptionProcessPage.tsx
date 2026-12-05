@@ -18,6 +18,7 @@ import { usePublicSettings } from '@/lib/publicSettings';
 import { ResilientImage } from '@/components/ui/ResilientImage';
 import { assetUrl } from '@/lib/assets';
 import { ContextualFaq } from './ContextualFaq';
+import './AdoptionProcessPage.css';
 
 type ProcessStep = { number: string; title: string; text: string };
 
@@ -73,16 +74,16 @@ export function AdoptionProcessPage() {
   const activeStepIndex = Math.min(selectedStepIndex, steps.length - 1);
 
   return (
-    <div className="bg-[var(--color-background)] pt-16 text-[var(--color-foreground)]">
-      <section aria-labelledby="adoption-process-title" className="relative isolate px-5 py-8 sm:px-8 lg:min-h-[406px] lg:pl-6 lg:pr-0 lg:py-0">
-        <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1328px] items-center gap-9 lg:min-h-[406px] lg:grid-cols-1">
-          <div className="relative z-10 min-w-0 max-w-[700px]">
+    <div className="adoption-process-page bg-[var(--color-background)] pt-16 text-[var(--color-foreground)]">
+      <section aria-labelledby="adoption-process-title" className="process-hero px-5 py-8 sm:px-8 lg:py-12">
+        <div className="process-hero-grid process-container">
+          <div className="process-hero-copy min-w-0">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-[var(--color-primary)] sm:text-sm">
               <Sparkles aria-hidden="true" className="h-4 w-4" />
               Acompañamiento por etapas
             </p>
-            <h1 id="adoption-process-title" className="mt-5 break-words font-heading text-5xl font-extrabold leading-[.96] tracking-[-.06em] max-[359px]:text-4xl sm:text-6xl xl:text-[4rem]">
-              Adoptar también <br className="hidden xl:block" /><span className="text-[#f0644a]">se vive acompañado.</span>
+            <h1 id="adoption-process-title" className="process-hero-title mt-5 font-heading font-extrabold">
+              Adoptar también <span className="text-[#f0644a]">se vive acompañado.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--color-muted-foreground)] sm:text-lg">
               {settings?.process_intro?.trim() || 'Te guiamos de forma cercana y transparente en cada etapa, para que tomes una decisión informada y con tranquilidad.'}
@@ -103,21 +104,23 @@ export function AdoptionProcessPage() {
             </div>
           </div>
 
-          <div className="relative min-h-[280px] overflow-hidden rounded-[2rem] bg-[var(--color-secondary)] sm:min-h-[390px] lg:absolute lg:inset-y-0 lg:right-0 lg:w-[55%] lg:rounded-none">
+          <figure className="process-group-figure">
             <ResilientImage
               src={assetUrl('/images/refugio/perros-refugio-grupal-jardin-2026-11-24.webp')}
               alt="Representación generada de los doce perros del refugio reunidos en el jardín; Scooby aparece al frente con su pañuelo azul"
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              width={1400}
+              height={788}
+              fetchPriority="high"
+              className="process-group-image"
             />
-            <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-[28%] bg-gradient-to-r from-[var(--color-background)] via-[var(--color-background)]/55 to-transparent lg:block" />
-          </div>
+          </figure>
         </div>
       </section>
 
       <section id="el-proceso" aria-labelledby="process-steps-title" className="scroll-mt-24 px-5 py-10 sm:px-8 lg:pb-0 lg:pt-8">
-        <div className="mx-auto max-w-[1320px]">
-          <header className="xl:pl-4">
-            <h2 id="process-steps-title" className="font-heading text-3xl font-extrabold tracking-[-.045em] sm:text-4xl lg:text-5xl">
+        <div className="process-container">
+          <header>
+            <h2 id="process-steps-title" className="font-heading text-3xl font-extrabold tracking-[-.025em] sm:text-4xl lg:text-5xl">
               Conoce el proceso de adopción
             </h2>
             <p className="mt-2 text-base text-[var(--color-muted-foreground)] sm:text-lg">
@@ -172,7 +175,7 @@ export function AdoptionProcessPage() {
                       <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[var(--color-primary)]">
                         Paso {step.number || String(index + 1).padStart(2, '0')}
                       </p>
-                      <h3 className="mt-2 font-heading text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">
+                      <h3 className="mt-2 font-heading text-3xl font-extrabold tracking-[-.025em] sm:text-4xl">
                         {step.title}
                       </h3>
                       <p className="mt-3 max-w-xl leading-relaxed text-[var(--color-muted-foreground)]">
@@ -194,7 +197,7 @@ export function AdoptionProcessPage() {
       </section>
 
       <section aria-labelledby="adoption-reassurance-title" className="px-5 py-5 sm:px-8">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-5 rounded-[1.75rem] bg-[var(--color-secondary)] p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-7">
+        <div className="process-container flex flex-col gap-5 rounded-[1.75rem] bg-[var(--color-secondary)] p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-7">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-card)] text-[var(--color-primary)]">
             <ShieldCheck aria-hidden="true" className="h-7 w-7" />
           </div>
@@ -216,17 +219,20 @@ export function AdoptionProcessPage() {
       </section>
 
       <section aria-labelledby="readiness-title" className="px-5 py-14 sm:px-8 lg:py-20">
-        <div className="mx-auto grid max-w-[1320px] overflow-hidden rounded-[2rem] bg-[var(--color-card)] shadow-[var(--surface-shadow)] lg:grid-cols-2">
-          <div className="relative min-h-[280px] overflow-hidden sm:min-h-[360px]">
+        <div className="process-readiness-grid process-container rounded-[2rem] bg-[var(--color-card)] shadow-[var(--surface-shadow)]">
+          <figure className="process-readiness-figure">
             <ResilientImage
               src={assetUrl('/images/refugio/perros-refugio-grupal-porche-2026-11-24.webp')}
               alt="Representación generada de los doce perros del refugio reunidos en el porche; Scooby aparece al frente con su pañuelo azul"
-              className="absolute inset-0 h-full w-full object-cover"
+              width={1400}
+              height={788}
+              loading="lazy"
+              className="process-group-image"
             />
-          </div>
-          <div className="p-6 sm:p-9 lg:p-12">
+          </figure>
+          <div className="p-6 sm:p-9 lg:p-10">
             <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[var(--color-primary)]">Antes de decir sí</p>
-            <h2 id="readiness-title" className="mt-3 font-heading text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">
+            <h2 id="readiness-title" className="mt-3 font-heading text-3xl font-extrabold tracking-[-.025em] sm:text-4xl">
               Hazte estas cuatro promesas.
             </h2>
             <ul className="mt-6 space-y-4">
@@ -250,7 +256,7 @@ export function AdoptionProcessPage() {
       <section aria-labelledby="adoption-next-step-title" className="bg-[#17022b] px-5 py-16 text-white sm:px-8 lg:py-20">
         <div className="mx-auto max-w-4xl text-center">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#ff8069]">¿Listo para empezar?</p>
-          <h2 id="adoption-next-step-title" className="mt-4 font-heading text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">
+          <h2 id="adoption-next-step-title" className="mt-4 font-heading text-4xl font-extrabold tracking-[-.025em] sm:text-5xl">
             Tu próximo mejor amigo puede estar esperando.
           </h2>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">

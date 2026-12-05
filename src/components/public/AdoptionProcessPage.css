@@ -1,0 +1,26 @@
+/* Page-local composition: both group portraits keep their original 1400 × 788 frame. */
+.process-container { width: 100%; max-width: 1320px; margin-inline: auto; }
+.adoption-process-page h1,
+.adoption-process-page h2,
+.adoption-process-page h3 { line-height: 1.12; text-wrap: balance; }
+.process-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 32px; }
+.process-hero-copy { max-width: 640px; }
+.process-hero-title { font-size: clamp(2.375rem, 4.3vw, 3.75rem); letter-spacing: -.03em; overflow-wrap: break-word; }
+.process-hero-title span { display: block; }
+.process-group-figure { width: 100%; margin: 0; }
+.process-group-image { position: static; display: block; width: 100%; height: auto; aspect-ratio: 1400 / 788; max-width: 100%; object-fit: contain; border-radius: 24px; }
+.process-readiness-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.process-readiness-figure { min-width: 0; margin: 0; padding: 12px; }
+@media (min-width: 1024px) {
+  .process-hero-grid { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: clamp(28px, 3vw, 48px); }
+  .process-readiness-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); }
+  .process-readiness-figure { padding: 20px; }
+}
+@media (max-width: 639px) {
+  .process-group-image { border-radius: 18px; }
+  .process-hero-title { font-size: clamp(2.125rem, 9.6vw, 3rem); }
+}
+
+@media (max-width: 1023px) {
+  .process-group-figure { order: -1; }
+}
