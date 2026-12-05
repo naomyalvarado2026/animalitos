@@ -51,8 +51,16 @@ Pop-Location
 
 No se ha comprobado una instalación real en dispositivo ni una actualización completa contra una release futura. Antes de distribuir ampliamente, verificar en Android 7 y Android 8+: actualización con misma firma, permiso inicialmente denegado, volver desde ajustes, cancelar instalador, reinicio del proceso con descarga lista, pérdida de red, APK/hash/firma incorrectos y versión ya instalada. Comprobar también que los datos y sesión se conservan.
 
+Build final local: `android/release-out/AdoptaME-android.apk`, 26.807.720 bytes, SHA-256 `841cb23ee839dca0cda9157cb80bbef1365e5a804c790f6c99f996dd722e424b`. `aapt dump badging` confirmó versión 1.2.0 / 1002000, minSdk 24 y targetSdk 35. La firma v2/v3 pasó `apksigner verify`; el certificado es el mismo del APK 1.1.0 cuyo hash coincide con el checksum publicado. Se inspeccionó el ZIP del APK final: su bundle web contiene el título «Galería - Fichas». Este resultado local no acredita publicación de una release remota.
+
 ## Fuentes oficiales
 
 - [Android: firma de aplicaciones y continuidad de actualizaciones](https://developer.android.com/studio/publish/app-signing).
 - [PackageManager: canRequestPackageInstalls y certificados](https://developer.android.com/reference/android/content/pm/PackageManager).
 - [Release oficial](https://github.com/naomyalvarado2026/animalitos/releases).
+
+## Estado de publicación verificado — 4 diciembre 2026
+
+Web publicada con navegación nueva: commit `44f4ad38a0030bf4f7ad99a0831580f9c4296489`, GitHub Pages run `47474429551` exitoso; Galería - Fichas y menú móvil comprobados en producción. La release Android 1.2.0 todavía NO está publicada: run `47474431140` falló en Validate release signing secrets por configuración ausente de firma. La última release pública sigue siendo 1.1.0.
+
+Para completar el canal: configurar en el repositorio GitHub los secretos ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS y ANDROID_KEY_PASSWORD usando la clave original local; no poner sus valores en el chat, código ni documentos. Configuración: https://github.com/naomyalvarado2026/animalitos/settings/secrets/actions . Después reintentar el workflow fallido. El conector de esta sesión no expone gestión de secretos o subida de assets release; la conexión browser de Chrome devolvió Browser attachment requires a network policy y no pudo utilizarse. La sesión CLI activa no corresponde al propietario Naomy, por lo que no se usó para escribir.

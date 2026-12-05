@@ -81,7 +81,7 @@ const APP_BENEFITS = [
   {
     title: 'Se actualiza automáticamente',
     description:
-      'Al abrir la app con conexión, comprueba las novedades y descarga el APK nuevo. Android te pedirá confirmar su instalación.',
+      'Desde la versión 1.2.0, al abrir la app con conexión se comprueban las novedades y se descarga el APK nuevo. Android te pedirá confirmar su instalación.',
     icon: RefreshCw,
   },
   {
@@ -112,7 +112,7 @@ const APP_FAQS = [
   {
     question: '¿Tengo que volver a descargar el APK cuando actualizan la página web?',
     answer:
-      'Las mejoras de la web se sincronizan con conexión. La app comprueba y descarga nuevas versiones del APK automáticamente; para instalarlas debes aceptar el aviso de Android y, la primera vez, permitir instalaciones desde AdoptaME.',
+      'Las mejoras de la web se sincronizan con conexión. Desde la versión 1.2.0, la app comprueba y descarga nuevas versiones del APK automáticamente; para instalarlas debes aceptar el aviso de Android y, la primera vez, permitir instalaciones desde AdoptaME.',
   },
   {
     question: '¿Puedo usarla sin iniciar sesión o sin internet?',
