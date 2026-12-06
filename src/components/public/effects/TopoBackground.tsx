@@ -400,9 +400,10 @@ export default function TopoBackground({
       return;
     }
 
-    const reduceMotion = window.matchMedia(
+    const motionPreference = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
-    ).matches;
+    );
+    let reduceMotion = motionPreference.matches;
     const noise = createNoise(seed);
 
     let width = 0;
@@ -569,7 +570,7 @@ export default function TopoBackground({
 
     const frame = (now: number) => {
       raf = 0;
-      if (!visible) {
+      if (!visible || reduceMotion) {
         return;
       }
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
@@ -640,6 +641,9 @@ export default function TopoBackground({
       watchColor();
       if (visible) {
         start();
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     };
     const intersection = new IntersectionObserver(([entry]) => {
@@ -656,7 +660,7 @@ export default function TopoBackground({
     };
     const onMove = (event: PointerEvent) => {
       // Touch has no hover; a hill stuck where a finger lifted looks wrong.
-      if (event.pointerType !== "mouse") {
+      if (reduceMotion || event.pointerType !== "mouse") {
         return;
       }
       const point = local(event);
@@ -672,10 +676,12 @@ export default function TopoBackground({
       start();
     };
     const onLeave = () => {
+      if (reduceMotion) return;
       hill.on = false;
       start();
     };
     const onDown = (event: PointerEvent) => {
+      if (reduceMotion) return;
       // Clicks on the content (links, buttons) are not meant for the map.
       if ((event.target as HTMLElement).closest("a, button, input, textarea")) {
         return;
@@ -687,17 +693,33 @@ export default function TopoBackground({
       }
       start();
     };
-    if (interactive && !reduceMotion) {
+    if (interactive) {
       root.addEventListener("pointermove", onMove);
       root.addEventListener("pointerleave", onLeave);
       root.addEventListener("pointerdown", onDown);
     }
+
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      reduceMotion = event.matches;
+      if (reduceMotion) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        hill.on = false;
+        hill.amount = 0;
+        ripples.length = 0;
+        paint(performance.now());
+      } else {
+        start();
+      }
+    };
+    motionPreference.addEventListener("change", onMotionChange);
 
     return () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", updateVisible);
+      motionPreference.removeEventListener("change", onMotionChange);
       window.clearInterval(colorTimer);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);

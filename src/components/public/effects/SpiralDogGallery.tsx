@@ -116,7 +116,7 @@ export function SpiralDogGallery({
             onClick={() => setSpiralSelected((selected) => !selected)}
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#ff8069]/60 bg-[#ff8069] px-4 py-2 text-sm font-extrabold text-[#17022b] shadow-sm transition-colors hover:bg-[#ff9a86] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
           >
-            {showSpiral ? 'Ver galería en cuadrícula' : 'Activar vista en espiral'}
+            {showSpiral ? 'Volver a la vista inicial' : 'Activar vista en espiral'}
           </button>
         )}
       </div>
@@ -129,7 +129,7 @@ export function SpiralDogGallery({
             fallback={(
               <>
                 <p role="status" className="mb-3 rounded-xl border border-[#ff8069]/35 bg-white/[.06] px-4 py-3 text-sm text-[#f1e2ff]">
-                  La vista en espiral no pudo cargarse. La cuadrícula sigue disponible.
+                  La vista en espiral no pudo cargarse. La vista inicial sigue disponible.
                 </p>
                 <GalleryGrid items={items} />
               </>
@@ -146,7 +146,7 @@ export function SpiralDogGallery({
 
       {!canSelectSpiral && prefersReducedMotion && items.length >= 3 && (
         <p role="status" className="mt-4 text-xs leading-relaxed text-[#f1e2ff]/65">
-          La cuadrícula permanece activa para respetar tu preferencia de movimiento reducido.
+          La vista inicial permanece activa para respetar tu preferencia de movimiento reducido.
         </p>
       )}
     </section>

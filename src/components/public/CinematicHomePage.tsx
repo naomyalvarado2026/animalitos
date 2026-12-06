@@ -928,7 +928,7 @@ export function CinematicHomePage() {
 
       {/* ── SECTION 3: MINIMAL CLOSING FUNNEL ── */}
       <section className="relative z-10 overflow-hidden bg-[#17022b] py-20 text-center lg:py-24">
-        <TopoBackground children={null} speed={0} interactive={false} labels={false} className="absolute inset-0 min-h-0 bg-transparent text-[#e0beff] dark:bg-transparent" />
+        <TopoBackground children={null} speed={1} interactive={false} labels={false} className="absolute inset-0 min-h-0 bg-transparent text-[#e0beff] dark:bg-transparent" />
         <div className="relative z-10 mx-auto max-w-3xl px-5 sm:px-8">
           <ShieldCheck className="mx-auto h-9 w-9 text-[#ff8069]" aria-hidden="true" />
           <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.04em] text-white sm:text-5xl">
