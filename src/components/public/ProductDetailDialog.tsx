@@ -9,6 +9,7 @@ import { motionDuration, motionEaseOut } from '@/lib/motionTokens';
 import { Link } from 'react-router-dom';
 import { merchandiseDogName, productInquiryUrl } from '@/lib/merchandiseDogs';
 import { getStoreProductGallery } from '@/lib/storeProductImages';
+import { productGalleryImages, usesReferencePhotos } from '@/lib/storeGallery';
 import { ProductConfigurator } from './ProductConfigurator';
 
 type ProductDetailDialogProps = {
@@ -53,22 +54,19 @@ export function ProductDetailDialog({
 
   const selectedDesign = designOptions.find((design) => design.slug === selectedDesignSlug) ?? null;
   const galleryProduct = selectedDesign ?? product;
-  const preferProductGallery = Boolean(getStoreProductGallery(product.slug));
-  const images = [...new Set([
-    ...(!designOptions.length && !preferProductGallery ? [variant?.image] : []),
-    ...galleryProduct.galleryImages,
-    ...(!designOptions.length && preferProductGallery ? [variant?.image] : []),
-    galleryProduct.image,
-  ].filter((image): image is string => Boolean(image)))];
+  const hasLocalGallery = Boolean(getStoreProductGallery(product.slug));
+  const preferProductGallery = hasLocalGallery && !product.isLive;
+  const images = productGalleryImages(galleryProduct.galleryImages, designOptions.length ? null : variant?.image, galleryProduct.image, preferProductGallery);
+  const referencePhotos = usesReferencePhotos(hasLocalGallery, product.isLive) && !designOptions.length;
   const activeImage = images[Math.min(activeImageIndex, Math.max(images.length - 1, 0))] ?? '';
   const colorSource = product.variants.length ? product : modelProduct ?? product;
-  const colorOptions = getColorOptions(colorSource.variants);
+  const colorOptions = referencePhotos ? [] : getColorOptions(colorSource.variants);
   const activeColorKey = variant ? getVariantColorKey(variant) : '';
   const selectedColor = colorOptions.find((option) => option.key === activeColorKey);
-  const visibleSizeOptions = sizeOptions ?? [...new Set((selectedColor?.variants ?? colorSource.variants)
+  const visibleSizeOptions = referencePhotos ? [] : sizeOptions ?? [...new Set((selectedColor?.variants ?? colorSource.variants)
     .map((item) => splitVariantLabel(item).sizeLabel)
     .filter((size): size is string => Boolean(size)))];
-  const selectedSizeLabel = selectedSize ?? splitVariantLabel(variant ?? { name: '', sizeLabel: null }).sizeLabel;
+  const selectedSizeLabel = referencePhotos ? null : selectedSize ?? splitVariantLabel(variant ?? { name: '', sizeLabel: null }).sizeLabel;
   const currentVariant = variant;
   const stock = currentVariant?.inventory ?? product.inventory;
   const priceCents = product.priceCents + (currentVariant?.priceDelta ?? 0);
@@ -152,7 +150,21 @@ export function ProductDetailDialog({
               </div>
               <h3 className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-[-.045em] sm:text-4xl">{product.name}</h3>
               {product.dogSlugs.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{product.dogSlugs.map((slug) => <Link key={slug} to={`/adopta/${slug}`} className="inline-flex min-h-9 items-center rounded-full bg-[#f1e2ff] px-3 text-xs font-bold text-[#3c096c] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Conoce a {merchandiseDogName(slug)}</Link>)}</div>}
-              <p className="mt-3 leading-relaxed text-[#65566f]">{product.description || 'Un artículo solidario de la colección AdoptaME.'}</p>
+              <p className="mt-3 leading-relaxed text-[#65566f]">{referencePhotos ? 'Fotografías de referencia del artículo AdoptaME. Confirma el modelo, color y características con el equipo antes de adquirirlo.' : product.description || 'Un artículo solidario de la colección AdoptaME.'}</p>
+            </div>
+
+            <div className="flex items-end justify-between gap-4 border-t border-[#17022b]/10 pt-4">
+              <AnimatePresence initial={false} mode="wait">
+                <motion.div key={`price-${currentVariant?.id ?? 'base'}-${priceCents}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: motionDuration.quick }}>
+                  <p className="text-xs font-bold uppercase tracking-[.12em] text-[#65566f]">{product.isLive ? 'Valor' : 'Precio de referencia'}</p>
+                  <p className="mt-1 font-heading text-2xl font-extrabold text-[#3c096c]">${(priceCents / 100).toFixed(2)} USD</p>
+                </motion.div>
+              </AnimatePresence>
+              <AnimatePresence initial={false} mode="wait">
+                <motion.p key={`stock-${currentVariant?.id ?? 'base'}-${stock}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: motionDuration.quick }} className={`text-right text-sm font-semibold ${product.isLive && stock < 1 ? 'text-rose-700' : 'text-[#65566f]'}`}>
+                  {product.isLive ? (stock > 0 ? `${stock} disponibles` : 'Agotado') : 'Sujeto a validación'}
+                </motion.p>
+              </AnimatePresence>
             </div>
 
             <ProductConfigurator
@@ -182,30 +194,9 @@ export function ProductDetailDialog({
               sizeCaption={visibleSizeOptions.length && !productToInquire.isLive ? 'Talla de referencia; medidas y disponibilidad por confirmar.' : undefined}
             />
 
-            <section aria-label="Detalles del producto" className="rounded-2xl bg-white p-4">
-              <h4 className="text-sm font-bold">Características</h4>
-              {product.details.length > 0 ? (
-                <ul className="mt-3 space-y-2 text-sm text-[#4d4944]">
-                  {product.details.map((detail) => <li key={detail} className="flex items-start gap-2"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8069]" />{detail}</li>)}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-[#65566f]">Detalles del producto disponibles al coordinar tu pedido.</p>
-              )}
-            </section>
 
-            <div className="flex items-end justify-between gap-4 border-t border-[#17022b]/10 pt-4">
-              <AnimatePresence initial={false} mode="wait">
-                <motion.div key={`price-${currentVariant?.id ?? 'base'}-${priceCents}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: motionDuration.quick }}>
-                  <p className="text-xs font-bold uppercase tracking-[.12em] text-[#65566f]">{product.isLive ? 'Valor' : 'Precio de referencia'}</p>
-                  <p className="mt-1 font-heading text-2xl font-extrabold text-[#3c096c]">${(priceCents / 100).toFixed(2)} USD</p>
-                </motion.div>
-              </AnimatePresence>
-              <AnimatePresence initial={false} mode="wait">
-                <motion.p key={`stock-${currentVariant?.id ?? 'base'}-${stock}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: motionDuration.quick }} className={`text-right text-sm font-semibold ${product.isLive && stock < 1 ? 'text-rose-700' : 'text-[#65566f]'}`}>
-                  {product.isLive ? (stock > 0 ? `${stock} disponibles` : 'Agotado') : 'Sujeto a validación'}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+
+
 
             {productToInquire.isLive ? (
               <Button disabled={!hasSelection || stock < 1} onClick={onOrder} className="min-h-12 w-full bg-[#17022b] text-white hover:bg-[#38332f] disabled:cursor-not-allowed disabled:opacity-50">
@@ -222,6 +213,17 @@ export function ProductDetailDialog({
                 </Button>
               )
             )}
+            {!referencePhotos && <section aria-label="Detalles del producto" className="rounded-2xl bg-white p-4">
+              <h4 className="text-sm font-bold">Características</h4>
+              {product.details.length > 0 ? (
+                <ul className="mt-3 space-y-2 text-sm text-[#4d4944]">
+                  {product.details.map((detail) => <li key={detail} className="flex items-start gap-2"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8069]" />{detail}</li>)}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-[#65566f]">Detalles del producto disponibles al coordinar tu pedido.</p>
+              )}
+            </section>}
+
             <p className="text-xs leading-relaxed text-[#65566f]">El envío y el pago se coordinan contigo antes de confirmar el pedido. Esta solicitud no realiza cobros.</p>
           </div>
         </div>

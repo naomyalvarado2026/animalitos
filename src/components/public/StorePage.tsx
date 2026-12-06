@@ -3,14 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
-  Check,
-  Eye,
   Heart,
   PackageCheck,
-  PawPrint,
   Search,
   ShieldCheck,
-  ShoppingBag,
   Truck,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -23,11 +19,12 @@ import { supabase } from '@/lib/supabase';
 import { getColorOptions, getSuggestedSizeOptions, getVariantColorKey, normalizeCatalogSearch, splitVariantLabel, type MerchandiseColorOption, type MerchandiseProduct, type MerchandiseVariantOption } from '@/lib/merchandise';
 import { motionDistance, motionDuration, motionEaseOut } from '@/lib/motionTokens';
 import { getStoreProductGallery } from '@/lib/storeProductImages';
+import { productGalleryImages } from '@/lib/storeGallery';
 import { ContextualFaq } from './ContextualFaq';
 import { ProductDetailDialog } from './ProductDetailDialog';
 import { RefugeDogRibbon } from './RefugeDogRibbon';
 import { useStoreProducts } from '@/hooks/useStoreProducts';
-import { merchandiseDogName, productInquiryUrl } from '@/lib/merchandiseDogs';
+import { merchandiseDogName } from '@/lib/merchandiseDogs';
 
 type Product = MerchandiseProduct & {
   color: keyof typeof productBackground;
@@ -80,7 +77,6 @@ export function StorePage() {
   const orderKey = useRef('');
   const orderSignature = useRef('');
   const [chosenVariants, setChosenVariants] = useState<Record<string, string>>({});
-  const [added, setAdded] = useState<string[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [selectedDesignSlug, setSelectedDesignSlug] = useState<string | null>(null);
@@ -255,7 +251,6 @@ export function StorePage() {
       return;
     }
 
-    setAdded((items) => items.includes(selectedProduct.name) ? items : [...items, selectedProduct.name]);
     toast.success(`Pedido ${receipt?.order_number ?? ''} recibido. Te contactaremos para coordinar envío y pago.`, { duration: 10000 });
     void productsQuery.refetch();
     setSelectedProduct(null);
@@ -271,7 +266,7 @@ export function StorePage() {
     : null;
   const detailVariant = detailColorSource
     ? detailColorSource.variants.find((variant) => variant.id === chosenVariants[detailColorSource.slug])
-      ?? (detailUsesShirtConfigurator ? null : detailColorSource.variants[0] ?? null)
+      ?? (detailUsesShirtConfigurator || !detailColorSource.isLive ? null : detailColorSource.variants[0] ?? null)
     : null;
   const detailHasVariantSizes = Boolean(detailColorSource?.variants.some((variant) => splitVariantLabel(variant).sizeLabel));
   const detailSizeOptions = detailUsesShirtConfigurator && !detailHasVariantSizes
@@ -334,7 +329,7 @@ export function StorePage() {
             </select>
           </label>
         </div>
-        <p role="status" aria-live="polite" className="mt-3 text-xs text-[#65566f]">{products.length} {products.length === 1 ? 'artículo' : 'artículos'} en esta selección</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p role="status" aria-live="polite" className="text-sm text-[#65566f]">{products.length} {products.length === 1 ? 'artículo' : 'artículos'} en esta selección</p>{(search || activeCategory !== 'Todo' || selectedDog || sort !== 'recent') && <button type="button" className="min-h-11 px-2 text-sm font-bold text-[#3c096c] underline" onClick={() => { setSearch(''); setActiveCategory('Todo'); setSort('recent'); const params = new URLSearchParams(searchParams); params.delete('perrito'); params.delete('producto'); setDetailProduct(null); setSearchParams(params, { replace: true, preventScrollReset: true }); }}>Limpiar filtros</button>}</div>
 
         {!productsQuery.isPending && !productsQuery.isError && !products.length && (
           <div role="status" className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl bg-[#f1e2ff] p-6 sm:flex-row sm:items-center">
@@ -363,14 +358,12 @@ export function StorePage() {
           {products.map((item, index) => {
             const product = item.product;
             const designs = item.designs;
-            const chosen = product.variants.find((item) => item.id === chosenVariants[product.slug]) ?? product.variants[0] ?? null;
+            const chosen = product.variants.find((item) => item.id === chosenVariants[product.slug]) ?? (product.isLive ? product.variants[0] ?? null : null);
             const localGallery = getStoreProductGallery(product.slug);
-            const image = designs ? product.image : localGallery ? product.galleryImages[0] || product.image : chosen?.image || product.image;
+            const image = designs ? product.image : localGallery && !product.isLive ? product.galleryImages[0] || product.image : chosen?.image || product.image;
             const hoverImage = designs ? undefined : product.galleryImages.find((url) => url !== image);
             const stock = chosen?.inventory ?? product.inventory;
             const cents = (product.priceCents ?? 0) + (chosen?.priceDelta ?? 0);
-            const colorOptions = getColorOptions(product.variants);
-            const proposedSizes = designs ? getSuggestedSizeOptions(product.details) : [];
             return (
             <motion.article
               key={item.key}
@@ -391,7 +384,7 @@ export function StorePage() {
                 ) : <div className="flex h-full items-center justify-center text-[#3c096c]/45"><PackageCheck aria-hidden="true" className="h-12 w-12" /></div>}
                 {designs
                   ? <span className="absolute bottom-4 right-4 rounded-full bg-[#17022b]/90 px-3 py-1.5 text-xs font-bold text-white">{designs.length} diseños</span>
-                  : product.galleryImages.length > 1 && <span className="absolute bottom-4 right-4 rounded-full bg-[#17022b]/85 px-3 py-1 text-xs font-bold text-white">{product.galleryImages.length} fotos</span>}
+                  : productGalleryImages(product.galleryImages, chosen?.image, product.image, Boolean(localGallery) && !product.isLive).length > 1 && <span className="absolute bottom-4 right-4 rounded-full bg-[#17022b]/85 px-3 py-1 text-xs font-bold text-white">{productGalleryImages(product.galleryImages, chosen?.image, product.image, Boolean(localGallery) && !product.isLive).length} fotos</span>}
                 
                 <div className="absolute left-4 top-4 flex gap-2">
                   <span className="rounded-full bg-[#fffdf9] px-3 py-1 text-xs font-bold text-[#17022b]">{product.category}</span>
@@ -399,51 +392,15 @@ export function StorePage() {
                 </div>
                 <span className="sr-only">{designs ? 'Abrir personalizador de camiseta' : 'Abrir ficha del producto'}</span>
               </button>
-              {designs ? (
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <h3 className="font-heading text-2xl font-extrabold tracking-[-.04em]">Camiseta AdoptaME</h3>
-                    <Heart className="mt-1 h-5 w-5 shrink-0 text-[#ff8069]" aria-hidden="true" />
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[#65566f]">Una sola prenda para elegir el retrato que te conecta con la manada. Escoge un perrito y luego indica la talla y el color que prefieres.</p>
-                  <div className="mt-5 flex flex-wrap gap-2" aria-label="Opciones disponibles para consultar">
-                    <span className="rounded-full bg-[#f1e2ff] px-3 py-1.5 text-xs font-bold text-[#3c096c]">{designs.length} diseños de perritos</span>
-                    {colorOptions.length > 0 && <span className="rounded-full bg-[#f1e2ff] px-3 py-1.5 text-xs font-bold text-[#3c096c]">{colorOptions.length} colores de referencia</span>}
-                    {proposedSizes.length > 0 && <span className="rounded-full bg-[#f1e2ff] px-3 py-1.5 text-xs font-bold text-[#3c096c]">Tallas {proposedSizes.join(' · ')}</span>}
-                  </div>
-                  <p className="mt-5 text-xs font-bold uppercase tracking-[.12em] text-[#65566f]">Precio de referencia</p>
-                  <p className="mt-1 font-heading text-lg font-extrabold text-[#3c096c]">${(product.priceCents / 100).toFixed(2)} USD</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#65566f]">Diseño y opciones sujetos a confirmación. Esta consulta no es una compra ni reserva existencias.</p>
-                  <Button onClick={openShirtConfigurator} className="mt-5 min-h-12 w-full bg-[#17022b] text-white hover:bg-[#3c096c]">Elegir diseño, color y talla</Button>
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <h3 className="font-heading text-xl font-extrabold tracking-[-.03em]">{designs ? 'Camiseta AdoptaME' : product.name}</h3>
+                <p className="mt-2 text-sm text-[#65566f]">{designs ? `${designs.length} diseños de perritos para elegir` : !product.isLive && localGallery ? 'Fotografía de referencia · detalles por confirmar' : product.description}</p>
+                <div className="mt-4 flex items-end justify-between gap-3">
+                  <div><p className="text-xs font-bold uppercase tracking-[.12em] text-[#65566f]">{product.isLive ? 'Valor' : 'Precio de referencia'}</p><p className="mt-1 font-heading text-xl font-extrabold text-[#3c096c]">${(cents / 100).toFixed(2)} USD</p></div>
+                  <span className="text-xs font-semibold text-[#65566f]">{product.isLive ? (stock > 0 ? 'Disponible' : 'Agotado') : 'Por confirmar'}</span>
                 </div>
-              ) : (
-              <div className="flex flex-1 flex-col p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="font-heading text-2xl font-extrabold tracking-[-.04em]">{product.name}</h3>
-                  <Heart className="mt-1 h-5 w-5 shrink-0 text-[#ff8069]" aria-hidden="true" />
-                </div>
-                {product.dogSlugs.length > 0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Perritos de este diseño">{product.dogSlugs.map((slug) => <Link key={slug} to={`/adopta/${slug}`} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#f1e2ff] px-3 text-xs font-bold text-[#3c096c] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><PawPrint aria-hidden="true" className="h-3 w-3" />Conoce a {merchandiseDogName(slug)}</Link>)}</div>}
-                <p className="mt-3 text-sm leading-relaxed text-[#65566f]">{product.description}</p>
-                {colorOptions.length > 0 && <fieldset className="mt-5"><legend className="text-sm font-semibold">Color: {chosen ? splitVariantLabel(chosen).colorName : 'elige una opción'}</legend><div className="mt-2 flex flex-wrap gap-2">{colorOptions.map((option) => { const active = chosen ? option.key === getColorOptions([chosen])[0]?.key : false; return <button key={option.key} type="button" title={option.name} aria-label={`${product.name}: color ${option.name}`} aria-pressed={active} onClick={() => { const selectedSize = chosen ? splitVariantLabel(chosen).sizeLabel : null; const matching = option.variants.find((item) => splitVariantLabel(item).sizeLabel === selectedSize) ?? option.variants[0]; setChosenVariants((current) => ({ ...current, [product.slug]: matching.id })); }} className={`flex h-11 w-11 items-center justify-center rounded-full border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3c096c] ${active ? 'border-[#3c096c]' : 'border-transparent hover:border-[#e0beff]'}`}><span className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15" style={{ background: option.hex }}>{active && <Check className="h-4 w-4" style={{ color: option.hex.toLowerCase() === '#3c096c' ? 'white' : '#17022b' }} />}</span></button>; })}</div></fieldset>}
-                {chosen && splitVariantLabel(chosen).sizeLabel && <p className="mt-3 text-xs font-semibold text-[#65566f]">Talla seleccionada: {splitVariantLabel(chosen).sizeLabel} · elige otra en la ficha completa</p>}
-                {!product.isLive && <p className="mt-4 text-xs font-semibold text-[#65566f]">Características propuestas</p>}
-                <ul className="mt-3 space-y-2 text-sm text-[#4d4944]">
-                  {(product.details.slice(0, 2)).map((detail) => <li key={detail} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-[#ff8069]" /> {detail}</li>)}
-                </ul>
-                <div className="mt-6 border-t border-[#17022b]/10 pt-4">
-                  <p className="text-xs font-bold uppercase tracking-[.12em] text-[#65566f]">{product.isLive ? 'Valor' : 'Precio de referencia'}</p>
-                  <p className="mt-1 font-heading text-lg font-extrabold text-[#3c096c]">{`$${(cents / 100).toFixed(2)} USD`}</p>
-                </div>
-                <Button variant="outline" onClick={() => openProductDetails(product)} className="mt-4 w-full border-[#3c096c]/20 text-[#3c096c] hover:bg-[#f1e2ff]"><Eye aria-hidden="true" /> Ver ficha completa</Button>
-                {product.isLive ? (
-                  <Button disabled={stock < 1} onClick={() => addProduct(product, chosen)} className="mt-3 w-full bg-[#17022b] text-white hover:bg-[#38332f]">
-                    {stock < 1 ? 'Sin existencias' : added.includes(product.name) ? <><Check /> Pedido recibido</> : <><ShoppingBag /> Lo quiero</>}
-                  </Button>
-                ) : (
-                  <Button asChild className="mt-5 w-full bg-[#17022b] text-white hover:bg-[#38332f]"><Link to={productInquiryUrl(product.name, product.dogSlugs)}><ShoppingBag /> Me interesa este diseño</Link></Button>
-                )}
+                <Button aria-label={designs ? 'Elegir diseño de camiseta AdoptaME' : `Ver producto ${product.name}`} onClick={() => designs ? openShirtConfigurator() : openProductDetails(product)} className="mt-5 min-h-12 w-full bg-[#17022b] text-white hover:bg-[#3c096c]">{designs ? 'Elegir diseño' : 'Ver producto'}</Button>
               </div>
-              )}
             </motion.article>
           ); })}
           </AnimatePresence>
