@@ -11,7 +11,6 @@ import {
   Search,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Truck,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -21,9 +20,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResilientImage } from '@/components/ui/ResilientImage';
 import { supabase } from '@/lib/supabase';
-import { assetUrl } from '@/lib/assets';
 import { getColorOptions, getSuggestedSizeOptions, getVariantColorKey, normalizeCatalogSearch, splitVariantLabel, type MerchandiseColorOption, type MerchandiseProduct, type MerchandiseVariantOption } from '@/lib/merchandise';
 import { motionDistance, motionDuration, motionEaseOut } from '@/lib/motionTokens';
+import { getStoreProductGallery } from '@/lib/storeProductImages';
 import { ContextualFaq } from './ContextualFaq';
 import { ProductDetailDialog } from './ProductDetailDialog';
 import { RefugeDogRibbon } from './RefugeDogRibbon';
@@ -59,7 +58,7 @@ function ProductCardImage({ image, preview, name, isLive }: { image: string; pre
         src={image}
         srcSet={!isLive && image.includes('-960.webp') ? `${image.replace('-960.webp', '-480.webp')} 480w, ${image} 960w` : undefined}
         sizes="(min-width: 1280px) 390px, (min-width: 768px) 50vw, 100vw"
-        alt={isLive ? name : `Propuesta de diseño: ${name}`}
+        alt={name}
         width={1448} height={1086} loading="lazy" decoding="async"
         className={`h-full w-full object-contain transition duration-500 ${previewReady ? 'group-hover/image:opacity-0 group-focus-visible/image:opacity-0' : 'group-hover/image:scale-[1.02] motion-reduce:group-hover/image:scale-100'}`}
       />
@@ -285,56 +284,12 @@ export function StorePage() {
 
   return (
     <div className="overflow-hidden bg-[#fffdf9] pt-16 text-[#17022b]">
-      <section className="relative isolate bg-[#17022b] text-[#fffdf9]">
-        <ResilientImage
-          src={assetUrl('/images/shelter_hero_1785817115197.jpg')}
-          alt="Perro rescatado de AdoptaME"
-          className="absolute inset-0 -z-20 h-full w-full object-cover opacity-25"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17022b] via-[#17022b]/95 to-[#17022b]/55" />
-        <div className="max-w-7xl mx-auto px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-          <div className="grid items-end gap-10 lg:grid-cols-[1.25fr_.75fr]">
-            <div className="max-w-3xl">
-              <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[.16em] text-[#ffad7f]">
-                <Sparkles className="h-4 w-4" /> Tienda solidaria
-              </p>
-              <h1 className="mt-5 font-heading text-5xl font-extrabold leading-[.9] tracking-[-.065em] sm:text-7xl lg:text-8xl">
-                Lleva <span className="text-[#ff8069]">ME</span> contigo.
-              </h1>
-              <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/75">
-                Objetos con propósito para hacer visible una idea simple: adoptar cambia vidas. Cada pedido nos acerca al cuidado que nuestros rescatados necesitan.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-3 text-sm font-semibold text-white/85">
-                <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2">Compra con causa</span>
-                <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2">Valores en USD</span>
-                <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2">Confirmación personal</span>
-              </div>
-            </div>
-            <aside className="rounded-[2rem] border border-white/15 bg-[#ff8069] text-[#17022b] p-7 shadow-2xl shadow-black/20 lg:p-9">
-              <PawPrint className="h-8 w-8" />
-              <p className="mt-16 font-heading text-3xl font-extrabold leading-none tracking-[-.04em]">Una compra, una señal de esperanza.</p>
-              <p className="mt-4 leading-relaxed text-[#17022b]/80">Te contactamos antes de finalizar los detalles de tu pedido: disponibilidad, envío y pago.</p>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <section className="max-w-7xl mx-auto px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="grid gap-8 border-b border-[#17022b]/10 pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="max-w-2xl">
-            <p className="text-sm font-bold uppercase tracking-[.15em] text-[#3c096c]">Colección AdoptaME</p>
-            <h2 className="mt-3 font-heading text-4xl font-extrabold tracking-[-.055em] sm:text-5xl">Diseños que llevan la causa contigo.</h2>
-            <p className="mt-4 leading-relaxed text-[#65566f]">Conoce nuestra propuesta de colección. Los renders muestran la propuesta de diseño; precios de referencia, materiales, medidas y colores están sujetos a validación antes de producir.</p>
-          </div>
-          <p className="rounded-2xl bg-[#f1e2ff] px-5 py-4 text-sm leading-relaxed text-[#3c096c] lg:max-w-xs">
-            <span className="block font-bold">{databaseProducts.some(product => product.isLive) ? "Catálogo disponible" : "Propuestas de diseño"}</span>
-            {databaseProducts.some(product => product.isLive) ? 'Precios publicados en USD' : 'Colección propuesta · precios de referencia'}
-          </p>
-        </div>
+      <section aria-labelledby="store-title" className="max-w-7xl mx-auto px-5 pt-4 pb-12 sm:px-8 lg:px-10 lg:pt-6 lg:pb-16">
+        <h1 id="store-title" className="sr-only">Tienda solidaria AdoptaME</h1>
 
         {productsQuery.isPending && <p role="status" className="mt-6">Consultando disponibilidad del catálogo…</p>}
         {productsQuery.isError && <div role="status" className="mt-6 rounded-2xl border border-[#3c096c]/20 p-4">No pudimos consultar la disponibilidad. Puedes explorar las propuestas o <button onClick={() => void productsQuery.refetch()} className="font-bold underline">volver a intentar</button>.</div>}
-        <div className="mt-8 flex flex-wrap gap-2" aria-label="Categorías de productos">
+        <div className="mt-2 flex flex-wrap gap-2" aria-label="Categorías de productos">
           {categories.map((category) => (
             <button
               key={category}
@@ -409,7 +364,8 @@ export function StorePage() {
             const product = item.product;
             const designs = item.designs;
             const chosen = product.variants.find((item) => item.id === chosenVariants[product.slug]) ?? product.variants[0] ?? null;
-            const image = designs ? product.image : chosen?.image || product.image;
+            const localGallery = getStoreProductGallery(product.slug);
+            const image = designs ? product.image : localGallery ? product.galleryImages[0] || product.image : chosen?.image || product.image;
             const hoverImage = designs ? undefined : product.galleryImages.find((url) => url !== image);
             const stock = chosen?.inventory ?? product.inventory;
             const cents = (product.priceCents ?? 0) + (chosen?.priceDelta ?? 0);

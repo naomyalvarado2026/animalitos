@@ -8,6 +8,7 @@ import { getColorOptions, getVariantColorKey, splitVariantLabel, type Merchandis
 import { motionDuration, motionEaseOut } from '@/lib/motionTokens';
 import { Link } from 'react-router-dom';
 import { merchandiseDogName, productInquiryUrl } from '@/lib/merchandiseDogs';
+import { getStoreProductGallery } from '@/lib/storeProductImages';
 import { ProductConfigurator } from './ProductConfigurator';
 
 type ProductDetailDialogProps = {
@@ -46,11 +47,19 @@ export function ProductDetailDialog({
 
   useEffect(() => {
     setActiveImageIndex(0);
-  }, [product?.slug, variant?.id]);
+  }, [product?.slug, selectedDesignSlug, variant?.id]);
 
   if (!product) return null;
 
-  const images = [...new Set([...(designOptions.length ? [] : [variant?.image]), ...product.galleryImages, product.image].filter((image): image is string => Boolean(image)))];
+  const selectedDesign = designOptions.find((design) => design.slug === selectedDesignSlug) ?? null;
+  const galleryProduct = selectedDesign ?? product;
+  const preferProductGallery = Boolean(getStoreProductGallery(product.slug));
+  const images = [...new Set([
+    ...(!designOptions.length && !preferProductGallery ? [variant?.image] : []),
+    ...galleryProduct.galleryImages,
+    ...(!designOptions.length && preferProductGallery ? [variant?.image] : []),
+    galleryProduct.image,
+  ].filter((image): image is string => Boolean(image)))];
   const activeImage = images[Math.min(activeImageIndex, Math.max(images.length - 1, 0))] ?? '';
   const colorSource = product.variants.length ? product : modelProduct ?? product;
   const colorOptions = getColorOptions(colorSource.variants);
@@ -63,7 +72,6 @@ export function ProductDetailDialog({
   const currentVariant = variant;
   const stock = currentVariant?.inventory ?? product.inventory;
   const priceCents = product.priceCents + (currentVariant?.priceDelta ?? 0);
-  const selectedDesign = designOptions.find((design) => design.slug === selectedDesignSlug) ?? null;
   const productToInquire = selectedDesign ?? product;
   const requiresDesign = designOptions.length > 0;
   const hasSelection = (!requiresDesign || Boolean(selectedDesign))

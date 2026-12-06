@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { assetUrl } from '@/lib/assets';
 import { normalizeProductImageUrls, type MerchandiseProduct } from '@/lib/merchandise';
+import { getStoreProductGallery } from '@/lib/storeProductImages';
 
 /** The store and each dog's collection share the same published catalogue. */
 export function useStoreProducts() {
@@ -14,7 +15,8 @@ export function useStoreProducts() {
         .eq('is_active', true).eq('currency', 'USD').order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []).map((product) => {
-        const galleryImages = normalizeProductImageUrls([...(product.gallery_urls ?? []), product.image_url]).map(assetUrl);
+        const localGallery = getStoreProductGallery(product.slug);
+        const galleryImages = (localGallery ?? normalizeProductImageUrls([...(product.gallery_urls ?? []), product.image_url])).map(assetUrl);
         const variants = (product.product_variants ?? []).filter((variant) => variant.is_active).map((variant) => ({
           id: variant.id, name: variant.label, sizeLabel: variant.size_label,
           hex: variant.color_hex || '#e0beff', image: variant.image_url ? assetUrl(variant.image_url) : '',

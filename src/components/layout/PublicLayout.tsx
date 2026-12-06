@@ -47,6 +47,7 @@ export function PublicLayout() {
   }, [pathname]);
 
   const routePath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const showPageHeading = routePath !== '/' && routePath !== '/tienda';
   const seo = getPublicPage(routePath);
   useEffect(() => {
     const syncDocumentTitle = () => {
@@ -79,8 +80,8 @@ export function PublicLayout() {
         <PublicHeader />
         <PwaAccountBar />
         <OfflineStatusNotice />
-        <main className={`flex-1 pb-24 lg:pb-0 ${routePath !== '/' ? 'public-has-page-heading' : ''}`} id="main-content" tabIndex={-1}>
-          {routePath !== '/' && <div className="public-page-heading mx-auto max-w-7xl px-5 pt-20 pb-4 sm:px-8">
+        <main className={`flex-1 pb-24 lg:pb-0 ${showPageHeading ? 'public-has-page-heading' : ''}`} id="main-content" tabIndex={-1}>
+          {showPageHeading && <div className="public-page-heading mx-auto max-w-7xl px-5 pt-20 pb-4 sm:px-8">
             <nav aria-label="Ruta de la página" className="mb-1 flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
               <Link to="/" className="rounded hover:underline focus-visible:outline-2">Inicio</Link>
               <span aria-hidden="true">/</span>
