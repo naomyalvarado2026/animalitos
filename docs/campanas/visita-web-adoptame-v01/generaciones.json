@@ -1,0 +1,54 @@
+{
+  "campaign": "AdoptaME — visita la web",
+  "version": "v01",
+  "date": "2026-11-24",
+  "image_tool": "OpenAI image_gen",
+  "photos": [
+    {
+      "file": "fotos/adoptame-grupo-jardin-master.png",
+      "scene": "Jardín del refugio",
+      "references": [
+        "public/images/refugio/perros-refugio-grupal-jardin-2026-11.jpg",
+        "public/images/refugio/scooby.jpg",
+        "public/images/refugio/moana.jpg",
+        "public/images/refugio/yeri.jpg"
+      ],
+      "prompt": "Edit the group photo reference into a natural, photorealistic rescue-shelter garden portrait, wide landscape 16:9. Keep exactly TWELVE distinct dogs total, with every dog clearly visible and no crops, hidden faces, duplicates, extra dogs, merged bodies, or animals outside the group. The existing group has a duplicate depiction of one young female dog at the lower right and is missing Scooby: keep the distinct young female dogs Moana and Yeri recognizable as separate individuals using their two individual portrait references; replace the duplicated dog depiction with Scooby, matching his individual reference exactly as a caramel short-haired dog with the vivid royal-blue bandana. Place Scooby clearly in the front row. Preserve the other distinct dogs and the same warm garden setting from the group reference. Arrange in two staggered rows with clear space around all twelve faces. Realistic, respectful shelter photography, natural late afternoon light, plausible anatomy, relaxed expressions, no text, no signs, no brand/logo, no watermark."
+    },
+    {
+      "file": "fotos/adoptame-grupo-porche-master.png",
+      "scene": "Porche del refugio",
+      "references": [
+        "fotos/adoptame-grupo-jardin-master.png",
+        "public/images/refugio/scooby.jpg",
+        "public/images/refugio/moana.jpg",
+        "public/images/refugio/yeri.jpg"
+      ],
+      "prompt": "Create a second, clearly different photorealistic group photograph of the exact twelve individual shelter dogs represented in the group reference. Keep exactly twelve dogs, one depiction of each individual, no duplicates, no missing dogs, no extra animals; all twelve faces visible and separated. Preserve their distinct coat colors, markings, proportions and identities. Scooby must be present once, easy to spot in the front row wearing his vivid royal-blue bandana from his portrait. Moana and Yeri are two separate dogs and must both appear once with distinct faces and collars. Scene: shaded covered shelter porch with warm wood beams, tile floor and green garden behind, soft morning light. Candid but calm, dogs arranged naturally in staggered rows with a few sitting and lying down, realistic anatomy and fur, welcoming documentary rescue photography. Wide landscape 16:9, generous edge room, no cropping. No text, sign, logo, accessories beyond the identifiable bandana/collars, no watermark."
+    },
+    {
+      "file": "fotos/adoptame-grupo-patio-master.png",
+      "scene": "Patio del refugio",
+      "references": [
+        "fotos/adoptame-grupo-jardin-master.png",
+        "public/images/refugio/scooby.jpg",
+        "public/images/refugio/moana.jpg",
+        "public/images/refugio/yeri.jpg"
+      ],
+      "prompt": "Create a third, distinctly different, photorealistic group photo of the same exact twelve dogs from the group reference, all twelve appearing once each. Preserve each dog's recognizable coat, markings, and size; no duplicates, no missing dogs, no extra animals, no merged heads. Scooby is the short-haired caramel dog and must be visible once near the center foreground wearing his vivid royal-blue bandana from the portrait. Moana and Yeri are two distinct female dogs; show each once with different facial markings and collars. Change the composition substantially from the reference: take a candid three-quarter-angle photograph at dog-eye height in an open sunny grassy courtyard, with dogs arranged in a loose curved group, some sitting and some standing, not a straight row; keep every face unobstructed and in frame. Ecuadorian shelter garden with leafy shade at the edges, believable natural late-afternoon light, soft documentary realism, wholesome but unposed. Wide 16:9 landscape frame with enough room at edges. No logos, words, signs, watermark, graphic overlays."
+    }
+  ],
+  "artwork": {
+    "qr_source": "qr/adoptame-original.svg",
+    "logo_source": "marca/adoptame-logo-negative.webp",
+    "composition_source": "arte/generar-piezas.mjs",
+    "sizes": [
+      "1080x1920",
+      "1080x1080",
+      "1920x1080",
+      "1440x1080",
+      "1080x1440",
+      "1944x1080"
+    ]
+  }
+}

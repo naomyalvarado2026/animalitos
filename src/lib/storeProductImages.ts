@@ -13,37 +13,29 @@ const dogShirtSlugs = [
   'yeri',
 ] as const;
 
-const realProductGalleries: Readonly<Record<string, readonly string[]>> = {
+const curatedProductGalleries: Readonly<Record<string, readonly string[]>> = {
   'camiseta-adoptame': [
-    '/brand/merch/reales-2026-12-06/camiseta-modelo.jpg',
     '/brand/merch/generadas-2026-12-06/camiseta-doblada.jpg',
     '/brand/merch/generadas-2026-12-06/camiseta-mockup.jpg',
   ],
   'termo-huellas': [
-    '/brand/merch/reales-2026-12-06/tomatodo-frente.jpg',
-    '/brand/merch/reales-2026-12-06/tomatodo-angulo.jpg',
-    '/brand/merch/reales-2026-12-06/tomatodo-detalle.jpg',
     '/brand/merch/generadas-2026-12-06/tomatodo-estudio.jpg',
     '/brand/merch/generadas-2026-12-06/tomatodo-ambiente.jpg',
   ],
   'tote-bag-adoptame': [
-    '/brand/merch/reales-2026-12-06/bolso-frente.jpg',
-    '/brand/merch/reales-2026-12-06/bolso-paseo.jpg',
     '/brand/merch/generadas-2026-12-06/bolso-estudio.jpg',
     '/brand/merch/generadas-2026-12-06/bolso-ambiente.jpg',
   ],
   'manta-abrazos': [
-    '/brand/merch/reales-2026-12-06/toalla-frente.jpg',
-    '/brand/merch/reales-2026-12-06/toalla-detalle.jpg',
     '/brand/merch/generadas-2026-12-06/toalla-doblada.jpg',
     '/brand/merch/generadas-2026-12-06/toalla-en-uso.jpg',
   ],
   'panuelo-me-eligieron': [
-    '/brand/merch/reales-2026-12-06/panuelo-frente.jpg',
-    '/brand/merch/reales-2026-12-06/panuelo-detalle.jpg',
     '/brand/merch/generadas-2026-12-06/panuelo-estudio.jpg',
     '/brand/merch/generadas-2026-12-06/panuelo-en-perro.jpg',
   ],
+  'buzo-manada': ['/brand/merch/buzo-render-960.webp'],
+  'gorra-adoptame': ['/brand/merch/gorra-render-960.webp', '/brand/merch/gorra-coral-render-960.webp'],
 };
 
 /** Local image paths for the refreshed shop galleries, or null for other products. */
@@ -56,6 +48,6 @@ export function getStoreProductGallery(slug: string): string[] | null {
     ];
   }
 
-  const gallery = realProductGalleries[slug];
+  const gallery = curatedProductGalleries[slug];
   return gallery ? [...gallery] : null;
 }

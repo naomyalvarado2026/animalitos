@@ -20,6 +20,8 @@ type ProductDetailDialogProps = {
   variant: MerchandiseVariantOption | null;
   selectedSize?: string | null;
   sizeOptions?: readonly string[];
+  colorOptionsOverride?: readonly MerchandiseColorOption[];
+  colorHeading?: string;
   onClose: () => void;
   onSelectDesign?: (design: MerchandiseProduct) => void;
   onSelectVariant: (variant: MerchandiseVariantOption) => void;
@@ -36,6 +38,8 @@ export function ProductDetailDialog({
   variant,
   selectedSize = null,
   sizeOptions,
+  colorOptionsOverride,
+  colorHeading,
   onClose,
   onSelectDesign,
   onSelectVariant,
@@ -55,18 +59,18 @@ export function ProductDetailDialog({
   const selectedDesign = designOptions.find((design) => design.slug === selectedDesignSlug) ?? null;
   const galleryProduct = selectedDesign ?? product;
   const hasLocalGallery = Boolean(getStoreProductGallery(product.slug));
-  const preferProductGallery = hasLocalGallery && !product.isLive;
-  const images = productGalleryImages(galleryProduct.galleryImages, designOptions.length ? null : variant?.image, galleryProduct.image, preferProductGallery);
+  const hasCuratedGallery = Boolean(getStoreProductGallery(galleryProduct.slug));
+  const images = productGalleryImages(galleryProduct.galleryImages, designOptions.length ? null : variant?.image, galleryProduct.image, hasCuratedGallery);
   const referencePhotos = usesReferencePhotos(hasLocalGallery, product.isLive) && !designOptions.length;
   const activeImage = images[Math.min(activeImageIndex, Math.max(images.length - 1, 0))] ?? '';
   const colorSource = product.variants.length ? product : modelProduct ?? product;
-  const colorOptions = referencePhotos ? [] : getColorOptions(colorSource.variants);
+  const colorOptions = colorOptionsOverride ?? getColorOptions(colorSource.variants);
   const activeColorKey = variant ? getVariantColorKey(variant) : '';
   const selectedColor = colorOptions.find((option) => option.key === activeColorKey);
-  const visibleSizeOptions = referencePhotos ? [] : sizeOptions ?? [...new Set((selectedColor?.variants ?? colorSource.variants)
+  const visibleSizeOptions = sizeOptions ?? [...new Set((selectedColor?.variants ?? colorSource.variants)
     .map((item) => splitVariantLabel(item).sizeLabel)
     .filter((size): size is string => Boolean(size)))];
-  const selectedSizeLabel = referencePhotos ? null : selectedSize ?? splitVariantLabel(variant ?? { name: '', sizeLabel: null }).sizeLabel;
+  const selectedSizeLabel = selectedSize ?? splitVariantLabel(variant ?? { name: '', sizeLabel: null }).sizeLabel;
   const currentVariant = variant;
   const stock = currentVariant?.inventory ?? product.inventory;
   const priceCents = product.priceCents + (currentVariant?.priceDelta ?? 0);
@@ -191,6 +195,7 @@ export function ProductDetailDialog({
                 }
               }}
               colorCaption={productToInquire.isLive ? undefined : 'Color de referencia; disponibilidad y tono final por confirmar.'}
+              colorHeading={colorHeading}
               sizeCaption={visibleSizeOptions.length && !productToInquire.isLive ? 'Talla de referencia; medidas y disponibilidad por confirmar.' : undefined}
             />
 

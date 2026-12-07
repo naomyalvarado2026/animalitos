@@ -264,10 +264,18 @@ export function StorePage() {
   const detailColorSource = detailProduct
     ? detailUsesShirtConfigurator && !detailProduct.variants.length ? shirtModel ?? detailProduct : detailProduct
     : null;
-  const detailVariant = detailColorSource
-    ? detailColorSource.variants.find((variant) => variant.id === chosenVariants[detailColorSource.slug])
-      ?? (detailUsesShirtConfigurator || !detailColorSource.isLive ? null : detailColorSource.variants[0] ?? null)
+  const detailIsMaxShirt = Boolean(detailUsesShirtConfigurator && detailProduct?.dogSlugs.some((slug) => merchandiseDogName(slug) === 'Max'));
+  const savedDetailVariant = detailColorSource?.variants.find((variant) => variant.id === chosenVariants[detailColorSource.slug]) ?? null;
+  const creamColorOption = detailIsMaxShirt && detailColorSource
+    ? getColorOptions(detailColorSource.variants).find((option) => normalizeCatalogSearch(option.name) === 'crema') ?? null
     : null;
+  const detailVariant = creamColorOption
+    ? creamColorOption.variants.find((item) => splitVariantLabel(item).sizeLabel === splitVariantLabel(savedDetailVariant ?? { name: '', sizeLabel: null }).sizeLabel)
+      ?? creamColorOption.variants[0]
+      ?? null
+    : detailColorSource
+      ? savedDetailVariant ?? (detailUsesShirtConfigurator || !detailColorSource.isLive ? null : detailColorSource.variants[0] ?? null)
+      : null;
   const detailHasVariantSizes = Boolean(detailColorSource?.variants.some((variant) => splitVariantLabel(variant).sizeLabel));
   const detailSizeOptions = detailUsesShirtConfigurator && !detailHasVariantSizes
     ? getSuggestedSizeOptions(shirtModel?.details ?? detailProduct?.details ?? [])
@@ -280,7 +288,17 @@ export function StorePage() {
   return (
     <div className="overflow-hidden bg-[#fffdf9] pt-16 text-[#17022b]">
       <section aria-labelledby="store-title" className="max-w-7xl mx-auto px-5 pt-4 pb-12 sm:px-8 lg:px-10 lg:pt-6 lg:pb-16">
-        <h1 id="store-title" className="sr-only">Tienda solidaria AdoptaME</h1>
+        <div className="mb-8 grid gap-5 border-b border-[#17022b]/10 pb-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#3c096c]">Tienda solidaria AdoptaME</p>
+            <h1 id="store-title" className="mt-2 font-heading text-3xl font-extrabold tracking-[-.055em] sm:text-4xl lg:text-5xl">Lleva la causa contigo.</h1>
+            <p className="mt-3 max-w-2xl leading-relaxed text-[#65566f]">Explora los artículos de la colección. El equipo confirma detalles, disponibilidad, envío y pago antes de finalizar cualquier pedido.</p>
+          </div>
+          <p className="max-w-sm rounded-2xl bg-[#f1e2ff] px-5 py-4 text-sm leading-relaxed text-[#3c096c]">
+            <span className="block font-bold">{databaseProducts.some((product) => product.isLive) ? 'Compra coordinada con el equipo' : 'Propuestas sujetas a validación'}</span>
+            Los precios de referencia, materiales y colores se confirman contigo.
+          </p>
+        </div>
 
         {productsQuery.isPending && <p role="status" className="mt-6">Consultando disponibilidad del catálogo…</p>}
         {productsQuery.isError && <div role="status" className="mt-6 rounded-2xl border border-[#3c096c]/20 p-4">No pudimos consultar la disponibilidad. Puedes explorar las propuestas o <button onClick={() => void productsQuery.refetch()} className="font-bold underline">volver a intentar</button>.</div>}
@@ -360,8 +378,9 @@ export function StorePage() {
             const designs = item.designs;
             const chosen = product.variants.find((item) => item.id === chosenVariants[product.slug]) ?? (product.isLive ? product.variants[0] ?? null : null);
             const localGallery = getStoreProductGallery(product.slug);
-            const image = designs ? product.image : localGallery && !product.isLive ? product.galleryImages[0] || product.image : chosen?.image || product.image;
-            const hoverImage = designs ? undefined : product.galleryImages.find((url) => url !== image);
+            const cardImages = productGalleryImages(product.galleryImages, chosen?.image, product.image, Boolean(localGallery));
+            const image = designs ? product.image : cardImages[0] || product.image;
+            const hoverImage = designs ? undefined : cardImages.find((url) => url !== image);
             const stock = chosen?.inventory ?? product.inventory;
             const cents = (product.priceCents ?? 0) + (chosen?.priceDelta ?? 0);
             return (
@@ -384,7 +403,7 @@ export function StorePage() {
                 ) : <div className="flex h-full items-center justify-center text-[#3c096c]/45"><PackageCheck aria-hidden="true" className="h-12 w-12" /></div>}
                 {designs
                   ? <span className="absolute bottom-4 right-4 rounded-full bg-[#17022b]/90 px-3 py-1.5 text-xs font-bold text-white">{designs.length} diseños</span>
-                  : productGalleryImages(product.galleryImages, chosen?.image, product.image, Boolean(localGallery) && !product.isLive).length > 1 && <span className="absolute bottom-4 right-4 rounded-full bg-[#17022b]/85 px-3 py-1 text-xs font-bold text-white">{productGalleryImages(product.galleryImages, chosen?.image, product.image, Boolean(localGallery) && !product.isLive).length} fotos</span>}
+                  : cardImages.length > 1 && <span className="absolute bottom-4 right-4 rounded-full bg-[#17022b]/85 px-3 py-1 text-xs font-bold text-white">{cardImages.length} fotos</span>}
                 
                 <div className="absolute left-4 top-4 flex gap-2">
                   <span className="rounded-full bg-[#fffdf9] px-3 py-1 text-xs font-bold text-[#17022b]">{product.category}</span>
@@ -440,6 +459,8 @@ export function StorePage() {
         variant={detailVariant}
         selectedSize={currentDetailSize}
         sizeOptions={detailSizeOptions}
+        colorOptionsOverride={creamColorOption ? [creamColorOption] : undefined}
+        colorHeading={creamColorOption ? 'Color: Crema' : undefined}
         onClose={closeDetails}
         onSelectDesign={chooseShirtDesign}
         onSelectVariant={(variant) => {

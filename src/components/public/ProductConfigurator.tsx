@@ -15,6 +15,7 @@ type ProductConfiguratorProps = {
   selectedSize?: string | null;
   onSelectSize: (size: string) => void;
   colorCaption?: string;
+  colorHeading?: string;
   sizeCaption?: string;
 };
 
@@ -97,6 +98,7 @@ function ColorPicker({
   onSelect,
   name,
   caption,
+  heading,
   step,
 }: {
   options: readonly MerchandiseColorOption[];
@@ -104,13 +106,14 @@ function ColorPicker({
   onSelect: (option: MerchandiseColorOption) => void;
   name: string;
   caption?: string;
+  heading?: string;
   step: number;
 }) {
   if (!options.length) return null;
   const selectedOption = options.find((option) => option.key === selectedKey);
   return (
     <fieldset className="space-y-3">
-      <StepHeading number={step}>Elige el color{selectedOption ? ` · ${selectedOption.name}` : ''}</StepHeading>
+      <StepHeading number={step}>{heading ?? <>Elige el color{selectedOption ? ` · ${selectedOption.name}` : ''}</>}</StepHeading>
       {caption && <p className="text-xs text-[#65566f]">{caption}</p>}
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
@@ -181,6 +184,7 @@ export function ProductConfigurator({
   selectedSize = null,
   onSelectSize,
   colorCaption,
+  colorHeading,
   sizeCaption,
 }: ProductConfiguratorProps) {
   const id = useId();
@@ -201,7 +205,7 @@ export function ProductConfigurator({
       ) : (
         <>
           <SizePicker options={sizeOptions} selectedSize={selectedSize} onSelect={onSelectSize} name={`${id}-size`} caption={sizeCaption} step={sizeStep} />
-          <ColorPicker options={colorOptions} selectedKey={selectedColorKey} onSelect={onSelectColor} name={`${id}-color`} caption={colorCaption} step={colorStep} />
+          <ColorPicker options={colorOptions} selectedKey={selectedColorKey} onSelect={onSelectColor} name={`${id}-color`} caption={colorCaption} heading={colorHeading} step={colorStep} />
         </>
       )}
     </div>

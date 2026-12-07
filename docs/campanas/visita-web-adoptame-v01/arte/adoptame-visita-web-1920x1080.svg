@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <style>
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-400.woff2') format('woff2'); font-weight: 400; }
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-700.woff2') format('woff2'); font-weight: 700; }
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-800.woff2') format('woff2'); font-weight: 800; }
+    text { font-family: Poppins, 'Segoe UI', sans-serif; text-rendering: geometricPrecision; }
+  </style>
+  <linearGradient id="photoFade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#17022b" stop-opacity=".16" />
+    <stop offset="1" stop-color="#17022b" stop-opacity="0" />
+  </linearGradient>
+</defs>
+      <rect width="1920" height="1080" fill="#17022b" />
+      <image href="../fotos/adoptame-grupo-patio-master.png" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" />
+      <rect x="0" y="718" width="1920" height="362" fill="#17022b" fill-opacity=".96" />
+      <image href="../marca/adoptame-logo-negative.webp" x="88" y="754" width="205" height="63.66459627329192" preserveAspectRatio="xMinYMid meet" />
+      <text x="88" y="858" font-size="20" font-weight="700" fill="#ff8069" letter-spacing="2.4">SUS HISTORIAS EMPIEZAN POR CONOCERLOS</text>
+      <text x="88" y="927" font-size="54" font-weight="800" fill="#ffffff" >Conoce a los perros de AdoptaME.</text>
+      <text x="88" y="981" font-size="25" font-weight="400" fill="#f1e2ff" >Perfiles y proceso de adopción disponibles en nuestra web.</text>
+      
+    <rect x="1530" y="727" width="300" height="300" rx="24" fill="#ffffff" stroke="#f1e2ff" stroke-width="3" />
+    <image href="../qr/adoptame-original.svg" x="1570" y="767" width="220" height="220" preserveAspectRatio="xMidYMid meet" />
+    <circle cx="1680" cy="1030" r="5" fill="#ff8069" />
+    <text x="1680" y="1060" font-size="17" font-weight="700" fill="#f1e2ff" text-anchor="middle" letter-spacing="1.1">ESCANEA PARA VISITAR LA WEB</text>
+  
+    </svg>

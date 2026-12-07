@@ -232,7 +232,7 @@ export function VolunteerPage() {
               <Sparkles className="h-3.5 w-3.5" /> Convocatoria Abierta · Todo aporte cuenta
             </div>
 
-            <h1 className="mt-6 font-heading text-6xl font-extrabold leading-[.88] tracking-[-.075em] sm:text-7xl lg:text-[6.5rem]">
+            <h1 className="mt-6 font-heading text-[clamp(3rem,12vw,4.5rem)] font-extrabold leading-[1.02] tracking-[-.045em] sm:text-7xl sm:leading-[.98] sm:tracking-[-.06em] lg:text-[6.5rem]">
               Tu tiempo.
               <br />
               <span className="text-[#f0644a]">Su segunda</span>

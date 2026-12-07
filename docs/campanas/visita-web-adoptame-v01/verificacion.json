@@ -1,0 +1,117 @@
+{
+  "checked_at": "2026-11-24",
+  "qr": {
+    "original_file": "qr/adoptame-original.svg",
+    "sha256": "03bfa7c8f34d05fa5611f5caa068c3fc0dd897229f6d85e44f407fc63a88b862",
+    "copy_matches_downloads": true,
+    "decoded_payload": "https://q.me-qr.com/353stcke",
+    "scanner": "zxingcpp"
+  },
+  "redirect_check": [
+    {
+      "url": "https://q.me-qr.com/353stcke",
+      "status": 302,
+      "location": "https://naomyalvarado2026.github.io/animalitos/"
+    },
+    {
+      "url": "https://naomyalvarado2026.github.io/animalitos/",
+      "status": 200
+    }
+  ],
+  "final_artworks": [
+    {
+      "file": "finales/adoptame-visita-web-1080x1080.png",
+      "width": 1080,
+      "height": 1080,
+      "qr_decoded": "https://q.me-qr.com/353stcke",
+      "sha256": "3a66d67b125c76396cc18439e6f5c854d2be73cd5b28cc96f333df255619fb5d"
+    },
+    {
+      "file": "finales/adoptame-visita-web-1080x1440.png",
+      "width": 1080,
+      "height": 1440,
+      "qr_decoded": "https://q.me-qr.com/353stcke",
+      "sha256": "e82bfe8db30610764067a90468e8414054ad0534f346f0b2d03115fbd5e54496"
+    },
+    {
+      "file": "finales/adoptame-visita-web-1080x1920.png",
+      "width": 1080,
+      "height": 1920,
+      "qr_decoded": "https://q.me-qr.com/353stcke",
+      "sha256": "79c5f859b04db125d57dd134f3dc2188c4e0ab565279e87331f443291a3f6205"
+    },
+    {
+      "file": "finales/adoptame-visita-web-1440x1080.png",
+      "width": 1440,
+      "height": 1080,
+      "qr_decoded": "https://q.me-qr.com/353stcke",
+      "sha256": "f95cc6558aa951f01d6c147a8ed1f658f463d84c14dea6d88838bb880c372cab"
+    },
+    {
+      "file": "finales/adoptame-visita-web-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "qr_decoded": "https://q.me-qr.com/353stcke",
+      "sha256": "5ff9a0845552193e7c4d585f597b3478220cab9029cc3036cc87197d1365e1df"
+    },
+    {
+      "file": "finales/adoptame-visita-web-1944x1080.png",
+      "width": 1944,
+      "height": 1080,
+      "qr_decoded": "https://q.me-qr.com/353stcke",
+      "sha256": "2e472419c8913325990c7fd8114a172be95f394ac4c6e8234815f179e9793e01"
+    }
+  ],
+  "generated_group_photos": [
+    {
+      "file": "fotos/adoptame-grupo-jardin-master.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3220059,
+      "sha256": "ddc1d7ef17806d58292c7fbc88baa6629a39ec5866d4265ac524347f8ae0144e"
+    },
+    {
+      "file": "fotos/adoptame-grupo-patio-master.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3495071,
+      "sha256": "b1b3b2b88f88ceb1968e283b749761623a29d13a53abf201052f1fe9f534af31"
+    },
+    {
+      "file": "fotos/adoptame-grupo-porche-master.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3035387,
+      "sha256": "e7d449dfe7ad69fa7b86ec04a6b72a78d2a9a642c886748cd17397fd40b55bb4"
+    }
+  ],
+  "visual_review": {
+    "exactly_twelve_dogs_visible": true,
+    "scooby_visible_with_blue_bandana": true,
+    "moana_and_yeri_distinct": true,
+    "photo_type": "AI-generated illustrative group scenes, not documentary photos"
+  },
+  "production_release": {
+    "commit": "a5598523b35a960bdd7b65358921a0ee8466805a",
+    "workflow_run_id": 45341485930,
+    "workflow_run": "https://github.com/naomyalvarado2026/animalitos/actions/runs/45341485930",
+    "workflow_conclusion": "success",
+    "page": "https://naomyalvarado2026.github.io/animalitos/como-funciona/",
+    "images": [
+      {
+        "file": "public/images/refugio/perros-refugio-grupal-jardin-2026-11-24.webp",
+        "width": 1400,
+        "height": 788,
+        "sha256": "7c0bb47ba7f88658309e48a8e376936494098e69d5bd7d8ebd9c2ebdea9ba5b2",
+        "production_loaded": true
+      },
+      {
+        "file": "public/images/refugio/perros-refugio-grupal-porche-2026-11-24.webp",
+        "width": 1400,
+        "height": 788,
+        "sha256": "d02de225171ce8b59edacd1bab92a60fd1e2685c3ae3c621e503238ed8267bed",
+        "production_loaded": true
+      }
+    ]
+  }
+}

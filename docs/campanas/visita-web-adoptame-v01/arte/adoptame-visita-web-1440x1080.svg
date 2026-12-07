@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="1080" viewBox="0 0 1440 1080">
+<defs>
+  <style>
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-400.woff2') format('woff2'); font-weight: 400; }
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-700.woff2') format('woff2'); font-weight: 700; }
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-800.woff2') format('woff2'); font-weight: 800; }
+    text { font-family: Poppins, 'Segoe UI', sans-serif; text-rendering: geometricPrecision; }
+  </style>
+  <linearGradient id="photoFade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#17022b" stop-opacity=".16" />
+    <stop offset="1" stop-color="#17022b" stop-opacity="0" />
+  </linearGradient>
+</defs>
+      <rect width="1440" height="1080" fill="#17022b" />
+      <image href="../fotos/adoptame-grupo-jardin-master.png" x="0" y="0" width="920" height="518" preserveAspectRatio="xMidYMid slice" />
+      <rect x="0" y="518" width="920" height="562" fill="#17022b" />
+      <rect x="920" y="0" width="520" height="1080" fill="#3c096c" />
+      <text x="66" y="676" font-size="20" font-weight="700" fill="#ff8069" letter-spacing="2.2">UNA HISTORIA EMPIEZA AQUÍ</text>
+      <text x="66" y="752" font-size="54" font-weight="800" fill="#ffffff" >Conócelos.</text>
+      <text x="66" y="811" font-size="54" font-weight="800" fill="#ffffff" >Conoce el proceso.</text>
+      <text x="66" y="884" font-size="25" font-weight="400" fill="#f1e2ff" >Los perros del refugio y la guía de adopción</text>
+      <text x="66" y="924" font-size="25" font-weight="400" fill="#f1e2ff" >están disponibles en la web de AdoptaME.</text>
+      <image href="../marca/adoptame-logo-negative.webp" x="977" y="58" width="236" height="73.2919254658385" preserveAspectRatio="xMinYMid meet" />
+      <text x="978" y="205" font-size="18" font-weight="700" fill="#ff8069" letter-spacing="2.5">VISITA LA WEB</text>
+      <text x="978" y="278" font-size="43" font-weight="800" fill="#ffffff" >AdoptaME</text>
+      <text x="978" y="329" font-size="43" font-weight="800" fill="#ffffff" >te espera online.</text>
+      <text x="978" y="394" font-size="22" font-weight="400" fill="#f1e2ff" >Conoce a los perros del refugio,</text>
+      <text x="978" y="430" font-size="22" font-weight="400" fill="#f1e2ff" >sus historias y el proceso</text>
+      <text x="978" y="466" font-size="22" font-weight="400" fill="#f1e2ff" >de adopción.</text>
+      
+    <rect x="1002" y="595" width="340" height="340" rx="24" fill="#ffffff" stroke="#f1e2ff" stroke-width="3" />
+    <image href="../qr/adoptame-original.svg" x="1042" y="635" width="260" height="260" preserveAspectRatio="xMidYMid meet" />
+    <circle cx="1172" cy="970" r="5" fill="#ff8069" />
+    <text x="1172" y="1000" font-size="18" font-weight="700" fill="#f1e2ff" text-anchor="middle" letter-spacing="1.1">ESCANEA PARA VISITAR LA WEB</text>
+  
+    </svg>

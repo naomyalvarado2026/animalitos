@@ -932,7 +932,7 @@ export function CinematicHomePage() {
         <div className="relative z-10 mx-auto max-w-3xl px-5 sm:px-8">
           <ShieldCheck className="mx-auto h-9 w-9 text-[#ff8069]" aria-hidden="true" />
           <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.04em] text-white sm:text-5xl">
-            Adopta con calma. Acompañamos todo el proceso.
+            Adopta con calma. Te acompañamos durante todo el proceso.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/72">
             Conoce a cada perrito, resuelve tus dudas y da el paso cuando estés listo.

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1440" viewBox="0 0 1080 1440">
+<defs>
+  <style>
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-400.woff2') format('woff2'); font-weight: 400; }
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-700.woff2') format('woff2'); font-weight: 700; }
+    @font-face { font-family: Poppins; src: url('../fuentes/poppins/Poppins-800.woff2') format('woff2'); font-weight: 800; }
+    text { font-family: Poppins, 'Segoe UI', sans-serif; text-rendering: geometricPrecision; }
+  </style>
+  <linearGradient id="photoFade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#17022b" stop-opacity=".16" />
+    <stop offset="1" stop-color="#17022b" stop-opacity="0" />
+  </linearGradient>
+</defs>
+      <rect width="1080" height="1440" fill="#17022b" />
+      <image href="../fotos/adoptame-grupo-patio-master.png" x="0" y="0" width="1080" height="608" preserveAspectRatio="xMidYMid slice" />
+      <rect x="0" y="608" width="1080" height="832" fill="#17022b" />
+      <image href="../marca/adoptame-logo-negative.webp" x="64" y="638" width="196" height="60.8695652173913" preserveAspectRatio="xMinYMid meet" />
+      <text x="64" y="757" font-size="18" font-weight="700" fill="#ff8069" letter-spacing="1.8">ADOPTAME · ANIMALITOS DEL REFUGIO</text>
+      <text x="64" y="825" font-size="52" font-weight="800" fill="#ffffff" >El primer paso</text>
+      <text x="64" y="885" font-size="52" font-weight="800" fill="#ff8069" >es conocerlos.</text>
+      <text x="64" y="952" font-size="23" font-weight="400" fill="#f1e2ff" >Descubre a los perros del refugio y el proceso</text>
+      <text x="64" y="989" font-size="23" font-weight="400" fill="#f1e2ff" >de adopción en la web de AdoptaME.</text>
+      
+    <rect x="370" y="1030" width="340" height="340" rx="24" fill="#ffffff" stroke="#f1e2ff" stroke-width="3" />
+    <image href="../qr/adoptame-original.svg" x="410" y="1070" width="260" height="260" preserveAspectRatio="xMidYMid meet" />
+    <circle cx="540" cy="1390" r="5" fill="#ff8069" />
+    <text x="540" y="1420" font-size="18" font-weight="700" fill="#f1e2ff" text-anchor="middle" letter-spacing="1.1">ESCANEA PARA VISITAR LA WEB</text>
+  
+    </svg>
