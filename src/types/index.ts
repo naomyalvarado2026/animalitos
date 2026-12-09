@@ -214,12 +214,12 @@ export interface VolunteerApplication {
 export interface SuccessStory {
   id: string;
   animal_name: string;
-  adopter_name: string;
+  adopter_name: string | null;
   title: string;
   story: string;
   before_image_url: string | null;
   after_image_url: string;
-  adoption_date: string;
+  adoption_date: string | null;
   is_featured: boolean;
   created_at: string;
 }

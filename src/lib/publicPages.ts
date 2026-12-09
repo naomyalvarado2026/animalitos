@@ -14,7 +14,7 @@ export const PUBLIC_PAGES = [
   { path: '/tienda', title: 'Tienda solidaria | AdoptaME', description: 'Compra productos con propósito y ayuda a financiar el rescate de perros.' },
   { path: '/nosotros', title: 'Quiénes somos | AdoptaME', description: 'Conoce al equipo y la misión de AdoptaME.' },
   { path: '/nosotros/historia', title: 'Nuestra historia | AdoptaME', description: 'La historia del refugio y el trabajo por una vida mejor para cada perro.' },
-  { path: '/historias-de-exito', title: 'Historias de adopción | AdoptaME', description: 'Historias de perros rescatados que encontraron una familia.' },
+  { path: '/historias-de-exito', title: 'Historias de éxito | AdoptaME', description: 'Retratos y testimonios de adopción compartidos con cariño.' },
   { path: '/voluntariado', title: 'Voluntariado | AdoptaME', description: 'Súmate como voluntario en AdoptaME. Paseos, salud, fotografía, eventos y hogares temporales para los 12 perritos rescatados.' },
   { path: '/faq', title: 'Preguntas frecuentes | AdoptaME', description: 'Respuestas sobre adopción, cuidado y apoyo a AdoptaME.' },
   { path: '/transparencia', title: 'Transparencia | AdoptaME', description: 'Consulta la información pública sobre el trabajo y los recursos de AdoptaME.' },

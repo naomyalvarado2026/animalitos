@@ -1,12 +1,11 @@
-import { motion } from 'motion/react';
-import { Star, Sparkles, Quote } from 'lucide-react';
+import { CalendarDays, Heart, Sparkles } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { PawBackground } from '@/components/layout/PawBackground';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { SuccessStory } from '@/types';
-import { formatDateShort } from '@/lib/utils';
+import { formatDateOnlyShort } from '@/lib/utils';
 import { assetUrl } from '@/lib/assets';
 import { ResilientImage } from '@/components/ui/ResilientImage';
 
@@ -17,7 +16,8 @@ export function SuccessStoriesPage() {
       const { data, error } = await supabase
         .from('success_stories')
         .select('*')
-        .order('adoption_date', { ascending: false });
+        .order('adoption_date', { ascending: false, nullsFirst: false })
+        .order('animal_name', { ascending: true });
       if (error) throw error;
       return data as SuccessStory[];
     },
@@ -27,89 +27,76 @@ export function SuccessStoriesPage() {
 
   return (
     <div className="pt-16">
-      {/* Hero */}
-      <section className="relative py-16 overflow-hidden">
-        <PawBackground className="opacity-40" />
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <Sparkles className="h-12 w-12 text-amber-500 mx-auto mb-4" />
-            <h1 className="font-heading text-4xl sm:text-5xl font-bold mb-3">Historias de Éxito</h1>
-            <p className="text-lg text-[var(--color-muted-foreground)] max-w-2xl mx-auto leading-relaxed">
-              Cada adopción es una vida transformada. Conoce los conmovedores testimonios de los peluditos que encontraron su final feliz.
-            </p>
-          </motion.div>
+      <section className="relative isolate overflow-hidden bg-[#fff4ef] py-16 sm:py-20">
+        <PawBackground className="pointer-events-none opacity-20" />
+        <div aria-hidden="true" className="absolute -right-12 top-8 h-56 w-56 rounded-full bg-[#ffd9ce]/70 blur-3xl" />
+        <div aria-hidden="true" className="absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-[#f6d8ed]/70 blur-3xl" />
+        <div className="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#f0c9c0] bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[.16em] text-[#873f57] shadow-sm">
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> Historias que inspiran
+          </p>
+          <h1 className="font-heading text-4xl font-extrabold tracking-tight text-[#27162e] sm:text-6xl">
+            Historias de <span className="text-[#bd5d68]">Éxito</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#665665] sm:text-lg">
+            Celebramos a los perritos y las nuevas oportunidades que hacen posibles el cuidado y el cariño.
+          </p>
         </div>
       </section>
 
-      {/* Stories list */}
-      <section className="py-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {storiesQuery.error && <div role="alert" className="mb-8 rounded-2xl border border-rose-300 bg-rose-50 p-5 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-100">No pudimos cargar las historias publicadas. Intenta nuevamente más tarde.</div>}
-        {!storiesQuery.isLoading && !storiesQuery.error && stories.length === 0 && <div className="rounded-2xl border border-dashed border-[var(--color-border)] p-12 text-center text-[var(--color-muted-foreground)]">Pronto compartiremos nuevas historias de adopción.</div>}
-        <div className="space-y-12">
-          {stories.map((story, i) => (
-            <motion.div
-              key={story.id}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-            >
-              <Card className="hover-card overflow-hidden border-[var(--color-border)]">
-                <CardContent className="p-0">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-                    {/* Image section */}
-                    <div className="lg:col-span-5 relative bg-muted min-h-[300px]">
-                      <ResilientImage
-                        src={assetUrl(story.after_image_url || (story as any).before_image_url || '/images/shelter_hero_1785817115197.jpg')}
-                        alt={story.animal_name || 'Perrito adoptado'}
-                        className="w-full h-full object-cover min-h-[300px]"
-                      />
-                      <div className="absolute top-4 left-4">
-                        <Badge variant="warm" className="shadow-md">
-                          ❤️ Adoptado/a
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {/* Text content */}
-                    <div className="lg:col-span-7 p-8 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between gap-4 mb-3">
-                          <span className="text-xs font-semibold text-[var(--color-primary)] uppercase tracking-wider">
-                            Adoptado por {story.adopter_name || 'Familia adoptiva'}
-                          </span>
-                          <span className="text-xs text-[var(--color-muted-foreground)]">
-                            {formatDateShort(story.adoption_date)}
-                          </span>
-                        </div>
-
-                        <h2 className="font-heading text-2xl font-bold text-[var(--color-foreground)] mb-3">
-                          {story.title || `La nueva vida de ${story.animal_name ?? 'un perrito'}`}
-                        </h2>
-
-                        <div className="relative pl-6 border-l-2 border-[var(--color-primary)] my-4">
-                          <Quote className="absolute -left-3 -top-2 h-5 w-5 text-[var(--color-primary)] fill-[var(--color-primary)] opacity-30" />
-                          <p className="text-sm text-[var(--color-muted-foreground)] leading-relaxed italic">
-                            "{story.story}"
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1 text-amber-500 pt-4">
-                        {Array.from({ length: 5 }).map((_, j) => (
-                          <Star key={j} className="h-4 w-4 fill-current" />
-                        ))}
-                        <span className="text-xs font-medium text-[var(--color-muted-foreground)] ml-2">
-                          Familia Feliz 🐾
-                        </span>
-                      </div>
-                    </div>
+      <section aria-label="Fichas de historias de éxito" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        {storiesQuery.error && (
+          <div role="alert" className="mb-8 rounded-2xl border border-rose-300 bg-rose-50 p-5 text-sm text-rose-900">
+            No pudimos cargar las historias publicadas. Intenta nuevamente más tarde.
+          </div>
+        )}
+        {storiesQuery.isLoading && (
+          <p role="status" className="py-12 text-center text-[var(--color-muted-foreground)]">Cargando historias…</p>
+        )}
+        {!storiesQuery.isLoading && !storiesQuery.error && stories.length === 0 && (
+          <div className="rounded-3xl border border-dashed border-[var(--color-border)] bg-[var(--color-card)] p-12 text-center text-[var(--color-muted-foreground)]">
+            Pronto compartiremos nuevas historias de adopción.
+          </div>
+        )}
+        {stories.length > 0 && (
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {stories.map((story) => (
+              <article key={story.id} className="h-full">
+                <Card className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border-[#eadbd9] bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl motion-reduce:transition-none">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#eee8e5]">
+                    <ResilientImage
+                      src={assetUrl(story.after_image_url)}
+                      alt={`Retrato de ${story.animal_name || 'un perrito'} en Historias de Éxito`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[center_30%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1c1420]/35 via-transparent to-transparent" aria-hidden="true" />
+                    <Badge variant="warm" className="absolute left-4 top-4 gap-1.5 border border-white/70 bg-white/95 px-3 py-1.5 text-[#873f57] shadow-sm">
+                      <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> Historia de éxito
+                    </Badge>
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
+                  <CardContent className="flex flex-1 flex-col p-6 sm:p-7">
+                    <h2 className="font-heading text-2xl font-extrabold text-[#2b1931]">{story.animal_name || 'Un perrito especial'}</h2>
+                    <p className="mt-1 text-sm font-semibold text-[#bd5d68]">{story.title || 'Una historia para celebrar'}</p>
+                    <p className="mt-4 flex-1 text-sm leading-relaxed text-[var(--color-muted-foreground)]">{story.story}</p>
+                    {(story.adopter_name || story.adoption_date) && (
+                      <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#f0e6e3] pt-4 text-xs text-[#705d70]">
+                        {story.adopter_name && <span>Familia: {story.adopter_name}</span>}
+                        {story.adoption_date && (
+                          <time className="inline-flex items-center gap-1.5" dateTime={story.adoption_date}>
+                            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                            {formatDateOnlyShort(story.adoption_date)}
+                          </time>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
