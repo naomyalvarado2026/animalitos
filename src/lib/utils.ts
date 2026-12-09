@@ -58,6 +58,23 @@ export function formatDateShort(dateString?: string | null): string {
   }
 }
 
+/** Formats a DATE column without interpreting midnight as UTC. */
+export function formatDateOnlyShort(dateString?: string | null): string {
+  if (!dateString) return '';
+  try {
+    const datePart = dateString.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+    const date = datePart ? new Date(`${datePart}T00:00:00`) : new Date(dateString);
+    if (isNaN(date.getTime())) return String(dateString);
+    return date.toLocaleDateString('es-EC', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  } catch {
+    return String(dateString);
+  }
+}
+
 export function slugify(text?: string | null): string {
   if (!text) return '';
   return String(text)
